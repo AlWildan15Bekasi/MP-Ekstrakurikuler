@@ -1,1113 +1,1124 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Management Command Center - Al Wildan 15</title>
-    
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management Command Center - Al Wildan 15</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a; /* Tailwind slate-900 */
-            color: #f8fafc; /* Tailwind slate-50 */
-        }
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Tailwind slate-900 */
+            color: #f8fafc; /* Tailwind slate-50 */
+        }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #1e293b; }
-        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
-        
-        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-        /* Glassmorphism Panel */
-        .glass-panel {
-            background: rgba(30, 41, 59, 0.7); 
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-        }
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
 
-        /* Futuristic Glow Effects */
-        .glow-amber { text-shadow: 0 0 12px rgba(251, 191, 36, 0.6); }
-        .glow-emerald { box-shadow: 0 0 20px rgba(16, 185, 129, 0.15); }
-        .glow-rose { box-shadow: 0 0 20px rgba(244, 63, 94, 0.15); }
-        .glow-cyan { box-shadow: 0 0 20px rgba(6, 182, 212, 0.15); }
-        
-        .text-glow-emerald { text-shadow: 0 0 10px rgba(52, 211, 153, 0.8); }
+        /* Futuristic Glow Effects */
+        .glow-amber { text-shadow: 0 0 12px rgba(251, 191, 36, 0.6); }
+        .glow-emerald { box-shadow: 0 0 20px rgba(16, 185, 129, 0.15); }
+        .glow-rose { box-shadow: 0 0 20px rgba(244, 63, 94, 0.15); }
+        .glow-cyan { box-shadow: 0 0 20px rgba(6, 182, 212, 0.15); }
+        
+        .text-glow-emerald { text-shadow: 0 0 10px rgba(52, 211, 153, 0.8); }
 
-        /* Print Specific Styles */
-        @media print {
-            body * { visibility: hidden; }
-            #invoice-print-area, #invoice-print-area * { visibility: visible; }
-            #invoice-print-area {
-                position: absolute; left: 0; top: 0; width: 100%;
-                background: white; color: black; padding: 20px;
-                box-shadow: none; border: none;
-            }
-            .print-text-dark { color: #1e293b !important; }
-            .print-bg-light { background-color: #f1f5f9 !important; }
-        }
-    </style>
+        /* Print Specific Styles */
+        @media print {
+            body * { visibility: hidden; }
+            #invoice-print-area, #invoice-print-area * { visibility: visible; }
+            #invoice-print-area {
+                position: absolute; left: 0; top: 0; width: 100%;
+                background: white; color: black; padding: 20px;
+                box-shadow: none; border: none;
+            }
+            .print-text-dark { color: #1e293b !important; }
+            .print-bg-light { background-color: #f1f5f9 !important; }
+        }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col relative overflow-x-hidden">
 
-    <!-- ================= LOADER GLOBAL ================= -->
-    <div id="global-loader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
-        <div class="relative w-20 h-20 flex items-center justify-center mb-4">
-            <div class="absolute inset-0 border-4 border-slate-700 rounded-full"></div>
-            <div class="absolute inset-0 border-4 border-amber-400 rounded-full border-t-transparent animate-spin"></div>
-            <i data-lucide="shield" class="w-8 h-8 text-amber-400 animate-pulse"></i>
-        </div>
-        <p id="loader-text" class="text-amber-400 font-bold text-lg tracking-widest uppercase">Sinkronisasi Data...</p>
-    </div>
-
-    <!-- ================= VIEW: LOGIN ================= -->
-    <div id="view-login" class="flex-grow flex items-center justify-center p-4 relative z-10 min-h-screen bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-800 via-slate-900 to-black">
-        <div class="glass-panel rounded-2xl shadow-2xl w-full max-w-md overflow-hidden relative z-10 border-t-4 border-amber-400 fade-in p-8">
-            <div class="text-center mb-8">
-                <div class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4 border border-amber-400 glow-amber shadow-[0_0_15px_rgba(251,191,36,0.3)]">
-                    <i data-lucide="shield" class="w-8 h-8 text-amber-400"></i>
-                </div>
-                <h2 class="text-2xl font-bold text-white mb-1 tracking-wider">COMMAND CENTER</h2>
-                <p class="text-slate-400 text-sm">Sistem Manajemen Ekstrakurikuler</p>
-            </div>
-            
-            <form id="login-form" class="space-y-6">
-                <div id="login-error" class="hidden bg-rose-500/20 text-rose-300 text-sm p-3 rounded-lg flex items-start gap-2 border border-rose-500/50">
-                    <i data-lucide="alert-circle" class="w-4 h-4 mt-0.5 flex-shrink-0"></i>
-                    <span id="login-error-msg">Username atau Password salah!</span>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-semibold text-slate-300 mb-2">Admin ID</label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i data-lucide="user" class="w-5 h-5 text-slate-500"></i>
-                        </div>
-                        <input type="text" id="login-username" required class="w-full pl-10 pr-4 py-3 bg-slate-800/80 border border-slate-600 rounded-xl focus:ring-2 focus:ring-amber-400 outline-none transition text-white placeholder-slate-500" placeholder="Masukkan ID Admin" />
-                    </div>
-                </div>
-                
-                <div>
-                    <label class="block text-sm font-semibold text-slate-300 mb-2">Password</label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i data-lucide="lock" class="w-5 h-5 text-slate-500"></i>
-                        </div>
-                        <input type="password" id="login-pass" required class="w-full pl-10 pr-4 py-3 bg-slate-800/80 border border-slate-600 rounded-xl focus:ring-2 focus:ring-amber-400 outline-none transition text-white placeholder-slate-500" placeholder="••••••••" />
-                    </div>
-                </div>
-                
-                <button type="submit" class="w-full bg-amber-400 text-slate-900 py-3 rounded-xl font-bold text-lg hover:bg-amber-300 transition shadow-[0_0_20px_rgba(251,191,36,0.4)] mt-4 flex items-center justify-center gap-2">
-                    <span>Akses Panel</span>
-                    <i data-lucide="log-in" class="w-5 h-5"></i>
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ================= VIEW: DASHBOARD ================= -->
-    <div id="view-dashboard" class="hidden flex-col min-h-screen">
-        
-        <!-- Top Navbar (TABS) -->
-        <nav class="glass-panel sticky top-0 z-40 border-b border-slate-700">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex flex-col md:flex-row justify-between items-center h-auto md:h-20 py-4 md:py-0 gap-4">
-                    
-                    <!-- Branding -->
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-amber-400 rounded-lg flex items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.5)]">
-                            <i data-lucide="activity" class="w-6 h-6 text-slate-900"></i>
-                        </div>
-                        <div>
-                            <h1 class="font-bold text-lg leading-tight tracking-wide text-white glow-amber">MANAGEMENT PANEL</h1>
-                            <p class="text-xs text-slate-400">Al Wildan 15 Bekasi - <span id="admin-name-display" class="text-amber-400 font-semibold">Admin</span></p>
-                        </div>
-                    </div>
-
-                    <!-- Tabs Menu -->
-                    <div class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700 overflow-x-auto w-full md:w-auto">
-                        <button onclick="switchTab('tab-home')" id="btn-tab-home" class="tab-btn active-tab flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all text-amber-400 bg-slate-700/50 shadow-sm">
-                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Home
-                        </button>
-                        <button onclick="switchTab('tab-invoice')" id="btn-tab-invoice" class="tab-btn flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white">
-                            <i data-lucide="printer" class="w-4 h-4"></i> Payment Printed
-                        </button>
-                        <button onclick="switchTab('tab-coach')" id="btn-tab-coach" class="tab-btn flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white">
-                            <i data-lucide="users" class="w-4 h-4"></i> Coach Payment
-                        </button>
-                    </div>
-
-                    <!-- Logout -->
-                    <button onclick="logout()" class="p-2 text-rose-400 hover:bg-rose-500/20 rounded-lg transition border border-transparent hover:border-rose-500/50" title="Logout">
-                        <i data-lucide="power" class="w-5 h-5"></i>
-                    </button>
-                </div>
-            </div>
-        </nav>
-
-        <!-- Main Content Area -->
-        <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-            
-            <!-- ================= TAB 1: HOME (Dashboard) ================= -->
-            <div id="tab-home" class="tab-content fade-in block">
-                
-                <!-- Header & Filter -->
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4 border-b border-slate-800 pb-4">
-                    <div>
-                        <h2 class="text-2xl font-bold text-white mb-1 tracking-wide">Financial Overview</h2>
-                        <p class="text-sm text-slate-400">Ringkasan performa finansial bulan <span id="home-month-display" class="text-amber-400 font-semibold">Memuat...</span></p>
-                    </div>
-                    
-                    <div class="flex items-center gap-3">
-                        <button onclick="fetchDashboardData()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-600 transition" title="Refresh Data">
-                            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
-                        </button>
-                        <div class="glass-panel px-4 py-2 rounded-xl border border-cyan-500/30 flex items-center gap-3 shadow-[0_0_15px_rgba(6,182,212,0.15)]">
-                            <label class="text-sm font-semibold text-slate-300"><i data-lucide="filter" class="inline w-4 h-4 mr-1 text-cyan-400"></i> Data Periode:</label>
-                            <select id="home-month-filter" class="bg-slate-800 border border-slate-600 rounded-lg text-cyan-400 font-bold px-3 py-1 outline-none focus:ring-2 focus:ring-cyan-500 cursor-pointer">
-                                <!-- Generated by JS -->
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- KPI Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    <!-- Income Card -->
-                    <div class="glass-panel p-6 rounded-2xl relative overflow-hidden glow-emerald border-t-4 border-t-emerald-500 group flex justify-between items-center">
-                        <div class="relative z-10">
-                            <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-2">
-                                <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-400"></i> Total Pemasukan
-                            </p>
-                            <h3 class="text-3xl font-extrabold text-white tracking-tight" id="kpi-income">Rp 0</h3>
-                            <p class="text-xs text-emerald-400 mt-2 font-medium bg-emerald-500/10 inline-block px-2 py-1 rounded border border-emerald-500/20" id="kpi-income-growth">
-                                +0% dari bulan lalu
-                            </p>
-                        </div>
-                        
-                        <!-- Circular Chart Container -->
-                        <div class="relative w-24 h-24 flex-shrink-0 z-10 transition-transform duration-500 group-hover:scale-110 flex flex-col items-center">
-                            <canvas id="incomeRingChart"></canvas>
-                            <div class="absolute inset-0 flex items-center justify-center flex-col pointer-events-none pb-2">
-                                <span class="text-lg font-extrabold text-white mt-1" id="kpi-ratio">0%</span>
-                            </div>
-                            <p class="absolute -bottom-1 text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center w-full whitespace-nowrap bg-slate-900/50 rounded px-1">Rasio Lunas</p>
-                        </div>
-                    </div>
-
-                    <!-- AR Card (Piutang) - Clickable -->
-                    <div onclick="openModalPiutang()" class="glass-panel p-6 rounded-2xl relative overflow-hidden border-t-4 border-t-amber-500 group cursor-pointer hover:bg-slate-800 hover:shadow-[0_0_25px_rgba(251,191,36,0.2)] transition-all duration-300">
-                        <div class="absolute right-0 top-0 opacity-[0.08] transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform duration-500">
-                            <i data-lucide="alert-triangle" class="w-32 h-32 text-amber-400"></i>
-                        </div>
-                        <div class="relative z-10 flex flex-col h-full justify-between">
-                            <div>
-                                <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-2">
-                                    <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i> Piutang Pembayaran
-                                </p>
-                                <h3 class="text-3xl font-extrabold text-white tracking-tight" id="kpi-piutang">Rp 0</h3>
-                                <p class="text-xs text-amber-400 mt-2 font-medium bg-amber-500/10 inline-block px-2 py-1 rounded border border-amber-500/20" id="kpi-piutang-count">
-                                    0 siswa belum lunas
-                                </p>
-                            </div>
-                            <div class="mt-4 flex items-center text-xs font-semibold text-slate-400 group-hover:text-amber-400 transition-colors">
-                                Lihat detail tunggakan <i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- AP Card (Hutang Honor) -->
-                    <div class="glass-panel p-6 rounded-2xl relative overflow-hidden glow-rose border-t-4 border-t-rose-500 group">
-                        <div class="absolute right-0 top-0 opacity-[0.08] transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform duration-500">
-                            <i data-lucide="users" class="w-32 h-32 text-rose-400"></i>
-                        </div>
-                        <div class="relative z-10">
-                            <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-2">
-                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-400"></i> Kewajiban Honor Pembina
-                            </p>
-                            <h3 class="text-3xl font-extrabold text-white tracking-tight" id="kpi-honor">Rp 0</h3>
-                            <p class="text-xs text-rose-400 mt-2 font-medium bg-rose-500/10 inline-block px-2 py-1 rounded border border-rose-500/20" id="kpi-honor-count">
-                                Total Kehadiran Siswa: 0
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Charts Section -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Area Chart (Futuristic Doughnut Trend) -->
-                    <div class="glass-panel p-6 rounded-2xl lg:col-span-1 border border-slate-700/50 shadow-[0_0_20px_rgba(0,0,0,0.6)] flex flex-col">
-                        <div class="flex justify-between items-center mb-4">
-                            <h3 class="text-lg font-bold text-white flex items-center gap-2 tracking-wide">
-                                <i data-lucide="aperture" class="w-5 h-5 text-cyan-400"></i> Pendaftar Baru
-                            </h3>
-                            <span class="text-xs font-mono text-cyan-500 bg-cyan-900/30 px-2 py-1 rounded border border-cyan-800/50">LIVE</span>
-                        </div>
-                        
-                        <div class="relative flex-grow w-full flex items-center justify-center min-h-[220px]">
-                            <canvas id="trendChart"></canvas>
-                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-6">
-                                <span class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">Growth</span>
-                                <span class="text-5xl font-black text-emerald-400 text-glow-emerald tracking-tighter drop-shadow-2xl" id="trend-growth">0%</span>
-                            </div>
-                        </div>
-
-                        <!-- Custom HTML Legend -->
-                        <div class="flex justify-center flex-wrap gap-x-4 gap-y-2 mt-4" id="trend-legend">
-                            <!-- Populated by JS -->
-                        </div>
-                    </div>
-
-                    <!-- Bar/Mixed Chart (Futuristic Ekskul Performance) -->
-                    <div class="glass-panel p-6 rounded-2xl lg:col-span-2 border border-slate-700/50 shadow-[0_0_20px_rgba(0,0,0,0.6)]">
-                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2 tracking-wide">
-                            <i data-lucide="bar-chart-2" class="w-5 h-5 text-amber-400"></i> Performa Ekstrakurikuler
-                        </h3>
-                        <div class="relative h-64 w-full">
-                            <canvas id="performanceChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ================= TAB 2: PAYMENT PRINTED ================= -->
-            <div id="tab-invoice" class="tab-content hidden fade-in">
-                <div class="mb-6">
-                    <h2 class="text-2xl font-bold text-white mb-1">Cetak Nota Pembayaran</h2>
-                    <p class="text-sm text-slate-400">Filter data histori pembayaran siswa untuk mencetak struk resmi.</p>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <!-- Form Filter -->
-                    <div class="glass-panel p-6 rounded-2xl lg:col-span-1 h-fit">
-                        <form id="invoice-form" class="space-y-4">
-                            <div>
-                                <label class="block text-sm font-semibold text-slate-300 mb-2">Pilih Ekskul</label>
-                                <select id="inv-ekskul" class="w-full px-4 py-2 bg-slate-800 border border-slate-600 rounded-lg focus:ring-2 focus:ring-amber-400 outline-none text-white">
-                                    <option value="" disabled selected>-- Pilih Ekskul --</option>
-                                    <!-- Populated via JS -->
-                                </select>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-sm font-semibold text-slate-300 mb-2">Pilih Siswa</label>
-                                <select id="inv-siswa" disabled class="w-full px-4 py-2 bg-slate-800 border border-slate-600 rounded-lg focus:ring-2 focus:ring-amber-400 outline-none text-white disabled:opacity-50">
-                                    <option value="" disabled selected>-- Pilih Ekskul Dulu --</option>
-                                    <!-- Populated via JS -->
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-semibold text-slate-300 mb-2">Bulan (Yang Sudah Lunas)</label>
-                                <select id="inv-bulan" disabled class="w-full px-4 py-2 bg-slate-800 border border-slate-600 rounded-lg focus:ring-2 focus:ring-amber-400 outline-none text-white disabled:opacity-50">
-                                    <option value="" disabled selected>-- Pilih Siswa Dulu --</option>
-                                    <!-- Populated via JS -->
-                                </select>
-                            </div>
-
-                            <button type="submit" id="btn-generate-inv" class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-bold hover:bg-blue-500 transition shadow-lg mt-4 flex justify-center items-center gap-2 border border-blue-400/30">
-                                <i data-lucide="file-search" class="w-4 h-4"></i> Tampilkan Nota
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Preview Invoice Area -->
-                    <div class="lg:col-span-2">
-                        <div id="invoice-placeholder" class="glass-panel p-12 rounded-2xl flex flex-col items-center justify-center text-slate-500 border-2 border-dashed border-slate-700 h-full bg-slate-800/30">
-                            <i data-lucide="receipt" class="w-16 h-16 mb-4 opacity-50"></i>
-                            <p>Silakan filter data di samping untuk menampilkan nota.</p>
-                        </div>
-
-                        <!-- Actual Invoice UI -->
-                        <div id="invoice-print-area" class="hidden bg-white p-8 rounded-2xl shadow-xl relative overflow-hidden">
-                            <!-- Background watermark -->
-                            <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 20px 20px;"></div>
-                            
-                            <!-- Header Nota -->
-                            <div class="flex justify-between items-start border-b-2 border-slate-200 pb-6 mb-6 relative z-10">
-                                <div class="flex items-center gap-4">
-                                    <div class="w-16 h-16 bg-blue-900 rounded-full flex items-center justify-center print-bg-light border-4 border-amber-400 shadow-md">
-                                        <i data-lucide="check-circle" class="w-8 h-8 text-white"></i>
-                                    </div>
-                                    <div>
-                                        <h2 class="text-2xl font-extrabold text-blue-950 uppercase print-text-dark tracking-wide">TANDA TERIMA</h2>
-                                        <p class="text-sm font-semibold text-amber-600">Al Wildan Islamic School 15 Bekasi</p>
-                                    </div>
-                                </div>
-                                <div class="text-right">
-                                    <p class="text-sm text-slate-500 font-medium">No. Ref: <span id="nota-ref" class="text-slate-800 font-bold">INV-000</span></p>
-                                    <p class="text-sm text-slate-500 font-medium">Tanggal Pembayaran: <span id="nota-date" class="text-slate-800">01/01/2026</span></p>
-                                </div>
-                            </div>
-
-                            <!-- Detail Siswa -->
-                            <div class="grid grid-cols-2 gap-6 mb-8 relative z-10">
-                                <div>
-                                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Diterima Dari:</p>
-                                    <p id="nota-nama" class="text-lg font-bold text-blue-950 print-text-dark">Nama Siswa</p>
-                                    <p id="nota-kelas" class="text-sm text-slate-600 font-medium">Kelas -</p>
-                                </div>
-                                <div class="text-right">
-                                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Status Pembayaran:</p>
-                                    <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-full text-sm font-bold shadow-sm">LUNAS</span>
-                                </div>
-                            </div>
-
-                            <!-- Tabel Rincian -->
-                            <table class="w-full text-left mb-8 relative z-10">
-                                <thead>
-                                    <tr class="border-b-2 border-slate-800 print-text-dark">
-                                        <th class="py-3 font-bold text-sm uppercase text-slate-800">Deskripsi Pembayaran</th>
-                                        <th class="py-3 font-bold text-sm uppercase text-slate-800 text-center">Bulan</th>
-                                        <th class="py-3 font-bold text-sm uppercase text-slate-800 text-right">Nominal</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr class="border-b border-slate-200">
-                                        <td id="nota-ekskul" class="py-4 text-slate-700 font-medium">Iuran Ekskul -</td>
-                                        <td id="nota-bulan" class="py-4 text-slate-700 font-medium text-center">-</td>
-                                        <td id="nota-nominal" class="py-4 text-slate-800 font-bold text-right">Rp 0</td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td colspan="2" class="py-4 text-right font-bold text-slate-800 uppercase print-text-dark">Total Dibayar:</td>
-                                        <td id="nota-total" class="py-4 text-right font-extrabold text-xl text-blue-900 print-text-dark">Rp 0</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-
-                            <!-- Footer Nota & Action -->
-                            <div class="flex justify-between items-end relative z-10 mt-12">
-                                <div>
-                                    <p class="text-xs text-slate-400 italic">*Nota ini sah dan diterbitkan otomatis oleh sistem.</p>
-                                    <p class="text-xs text-blue-600 font-medium mt-1 cursor-pointer hover:underline print:hidden" id="nota-bukti-link" target="_blank">Lihat Bukti Transfer</p>
-                                </div>
-                                <div class="text-center">
-                                    <p class="text-sm text-slate-600 mb-10">Finance / Administrasi</p>
-                                    <p class="text-sm font-bold text-slate-800 border-t border-slate-300 pt-1 px-4" id="nota-admin-name">Mochamad Wahyu Ardiatama</p>
-                                </div>
-                            </div>
-                            
-                            <!-- Print Button -->
-                            <div class="mt-8 pt-4 border-t border-slate-100 flex justify-end print:hidden relative z-10">
-                                <button onclick="window.print()" class="bg-amber-400 text-blue-950 px-6 py-2.5 rounded-lg font-bold shadow-[0_4px_10px_rgba(251,191,36,0.3)] hover:bg-amber-500 hover:-translate-y-0.5 transform transition flex items-center gap-2">
-                                    <i data-lucide="printer" class="w-5 h-5"></i> Print to PDF
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ================= TAB 3: COACH PAYMENT ================= -->
-            <div id="tab-coach" class="tab-content hidden fade-in">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
-                    <div>
-                        <h2 class="text-2xl font-bold text-white mb-1">Rekap Honor Pembina</h2>
-                        <p class="text-sm text-slate-400">Estimasi pembayaran gaji instruktur/pembina berdasarkan total kehadiran siswa.</p>
-                    </div>
-                    
-                    <div class="glass-panel px-4 py-2 rounded-lg border border-slate-700 flex items-center gap-3">
-                        <label class="text-sm font-semibold text-slate-300"><i data-lucide="calendar" class="inline w-4 h-4 mr-1 text-cyan-400"></i> Filter Bulan:</label>
-                        <select id="coach-month-filter" class="bg-slate-800 border border-slate-600 rounded text-amber-400 font-bold px-2 py-1 outline-none focus:ring-2 focus:ring-amber-400">
-                            <!-- Populated by JS -->
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Table Container -->
-                <div class="glass-panel rounded-xl overflow-hidden border border-slate-700 shadow-xl">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-800 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-700">
-                                    <th class="p-4 font-semibold w-16 text-center">No</th>
-                                    <th class="p-4 font-semibold">Nama Pembina</th>
-                                    <th class="p-4 font-semibold">Ekstrakurikuler</th>
-                                    <th class="p-4 font-semibold">No. Rekening</th>
-                                    <th class="p-4 font-semibold text-center">Total Hadir Siswa</th>
-                                    <th class="p-4 font-semibold text-right">Estimasi Honor (Rp)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="coach-table-body" class="text-sm text-slate-300">
-                                <!-- Populated via JS -->
-                            </tbody>
-                            <tfoot class="bg-slate-800 border-t border-slate-600">
-                                <tr>
-                                    <td colspan="5" class="p-4 text-right font-bold text-white uppercase tracking-wider">Grand Total Bulan Ini:</td>
-                                    <td id="coach-grand-total" class="p-4 text-right font-extrabold text-amber-400 text-lg">Rp 0</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </div>
-                <div class="mt-4 flex justify-end">
-                    <button class="bg-emerald-600 text-white px-6 py-2.5 rounded-lg font-bold shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:bg-emerald-500 transition flex items-center gap-2">
-                        <i data-lucide="download" class="w-4 h-4"></i> Export Data CSV
-                    </button>
-                </div>
-            </div>
-
-        </main>
-    </div>
-
-    <!-- ================= MODAL DATA PIUTANG ================= -->
-    <div id="modal-piutang" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 hidden opacity-0 transition-opacity duration-300 px-4 backdrop-blur-sm">
-        <div class="glass-panel rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.8)] w-full max-w-3xl overflow-hidden transform scale-95 transition-transform duration-300 border border-slate-700/50" id="modal-piutang-content">
-            <div class="bg-slate-800/90 px-6 py-4 flex justify-between items-center border-b border-slate-700 shadow-md relative overflow-hidden">
-                <div class="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-transparent pointer-events-none"></div>
-                <h3 class="text-xl font-bold text-white flex items-center gap-2 relative z-10 tracking-wide">
-                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400"></i> Detail Siswa Belum Lunas
-                </h3>
-                <button onclick="closeModalPiutang()" class="text-slate-400 hover:text-white transition relative z-10 bg-slate-700/50 p-1.5 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            
-            <div class="p-2 overflow-y-auto max-h-[65vh] relative custom-scrollbar">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="text-slate-400 border-b border-slate-700/50 text-[11px] uppercase tracking-wider bg-slate-800/50">
-                            <th class="p-4 font-semibold rounded-tl-lg">Nama Siswa & Kelas</th>
-                            <th class="p-4 font-semibold">Ekskul & Tunggakan</th>
-                            <th class="p-4 font-semibold text-center">Total Tagihan</th>
-                            <th class="p-4 font-semibold text-right rounded-tr-lg">Kontak Ortu</th>
-                        </tr>
-                    </thead>
-                    <tbody id="piutang-table-body" class="text-white text-sm">
-                        <!-- Populated via JS -->
-                    </tbody>
-                </table>
-            </div>
-            <div class="bg-slate-800/80 px-6 py-4 border-t border-slate-700 text-right flex justify-between items-center">
-                <span class="text-slate-400 text-sm" id="piutang-modal-summary">Total: 0 Data</span>
-                <button onclick="closeModalPiutang()" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 border border-slate-600 text-white font-semibold rounded-lg transition shadow-md">Tutup Data</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= SCRIPT LOGIC (FETCH API) ================= -->
-    <script>
-        lucide.createIcons();
-
-        // INI URL GAS LU YANG ASLI, UDAH GUE PASANGIN LANGSUNG
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbw0W_OH5a8C8n9WxjR83--Poqp4rN0QBcEAGYzUR4R0su8-kYOhuT0JEb180s4d2qU4GQ/exec";
-        
-        // Konstanta
-        const HONOR_PER_ATTENDANCE = 20000;
-        const BULAN_AKADEMIK = ["Juli", "Agustus", "September", "Oktober", "November", "Desember", "Januari", "Februari", "Maret", "April", "Mei", "Juni"];
-
-        // State & Variabel Data Global
-        let currentAdmin = null;
-        let rawPendaftaran = [];
-        let rawEkskul = [];
-        let rawPembayaran = [];
-        let rawPembina = [];
-        let rawAbsensi = [];
-        
-        // State Chart
-        let trendChartObj = null;
-        let perfChartObj = null;
-        let incomeRingObj = null;
-
-        // Utility: Format Rupiah
-        const formatRp = (angka) => "Rp " + Number(angka).toLocaleString('id-ID');
-
-        // Utility: Loader
-        function showLoader(text = "Sinkronisasi Data...") {
-            document.getElementById('loader-text').innerText = text;
-            const loader = document.getElementById('global-loader');
-            loader.classList.remove('hidden');
-            setTimeout(() => loader.classList.remove('opacity-0'), 10);
-        }
-        function hideLoader() {
-            const loader = document.getElementById('global-loader');
-            loader.classList.add('opacity-0');
-            setTimeout(() => loader.classList.add('hidden'), 300);
-        }
-
-        // ================= 1. LOGIN LOGIC =================
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const user = document.getElementById('login-username').value;
-            const pass = document.getElementById('login-pass').value;
-            const errorBox = document.getElementById('login-error');
-            
-            errorBox.classList.add('hidden');
-            showLoader("Memeriksa Akses Admin...");
-
-            try {
-                // Fetch Asli ke GAS (Sudah Diaktifkan)
-                const payload = { action: 'adminLogin', username: user, password: pass };
-                const res = await fetch(GAS_URL, { 
-                    method: "POST", 
-                    body: JSON.stringify(payload) 
-                });
-                const result = await res.json();
-
-                if (result.status === "success") {
-                    currentAdmin = result.data;
-                    document.getElementById('admin-name-display').innerText = currentAdmin.nama;
-                    document.getElementById('nota-admin-name').innerText = currentAdmin.nama;
-                    
-                    document.getElementById('view-login').classList.add('hidden');
-                    document.getElementById('view-dashboard').classList.remove('hidden');
-                    document.getElementById('view-dashboard').classList.add('flex');
-                    
-                    fetchDashboardData();
-                } else {
-                    document.getElementById('login-error-msg').innerText = result.message || "Akses Ditolak!";
-                    errorBox.classList.remove('hidden');
-                    hideLoader();
-                }
-            } catch (err) {
-                document.getElementById('login-error-msg').innerText = "Gagal terhubung ke server.";
-                errorBox.classList.remove('hidden');
-                hideLoader();
-            }
-        });
-
-        function logout() {
-            currentAdmin = null;
-            document.getElementById('view-dashboard').classList.add('hidden');
-            document.getElementById('view-dashboard').classList.remove('flex');
-            document.getElementById('view-login').classList.remove('hidden');
-            document.getElementById('login-form').reset();
-        }
-
-        // ================= 2. FETCH DATA DASHBOARD =================
-        async function fetchDashboardData() {
-            showLoader("Menarik Data Terkini...");
-            try {
-                // Fetch Asli ke GAS (Sudah Diaktifkan)
-                const res = await fetch(GAS_URL + "?action=getAdminDashboardData");
-                const dataResult = await res.json();
-                
-                if(dataResult.status !== "success") {
-                    throw new Error(dataResult.message);
-                }
-                
-                const data = dataResult.data;
-
-                rawPendaftaran = data.pendaftaran || [];
-                rawEkskul = data.masterEkskul || [];
-                rawPembayaran = data.pembayaran || [];
-                rawPembina = data.pembina || [];
-                rawAbsensi = data.absensi || [];
-
-                // Setup Filter Dropdowns
-                setupFilters();
-                
-                // Render Default (Bulan Terkini)
-                const currentMonth = document.getElementById('home-month-filter').value;
-                processAndRenderData(currentMonth);
-
-            } catch (err) {
-                alert("Gagal memuat data dari server. Pastikan Deploy sudah terupdate. Error: " + err.message);
-            } finally {
-                hideLoader();
-            }
-        }
-
-        // ================= 3. FILTER SETUP =================
-        function setupFilters() {
-            // Ambil nama bulan ini otomatis
-            const namaBulanIndo = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-            const bulanSekarang = namaBulanIndo[new Date().getMonth()];
-            
-            // Populate Dropdown Home & Coach
-            const homeFilter = document.getElementById('home-month-filter');
-            const coachFilter = document.getElementById('coach-month-filter');
-            
-            homeFilter.innerHTML = ''; coachFilter.innerHTML = '';
-            
-            BULAN_AKADEMIK.forEach(b => {
-                const opt1 = new Option(b + " 2026", b);
-                const opt2 = new Option(b + " 2026", b);
-                homeFilter.add(opt1);
-                coachFilter.add(opt2);
-            });
-
-            if (BULAN_AKADEMIK.includes(bulanSekarang)) {
-                homeFilter.value = bulanSekarang;
-                coachFilter.value = bulanSekarang;
-            } else {
-                homeFilter.value = "Juli"; coachFilter.value = "Juli";
-            }
-
-            // Event Listener Filter Dashboard
-            homeFilter.addEventListener('change', (e) => {
-                processAndRenderData(e.target.value);
-            });
-            // Event Listener Filter Coach
-            coachFilter.addEventListener('change', (e) => {
-                renderCoachTable(e.target.value);
-            });
-
-            // Populate Filter Cetak Nota (Berdasarkan rawPembayaran unik)
-            const selEkskul = document.getElementById('inv-ekskul');
-            const uniqueEkskulPaid = [...new Set(rawPembayaran.map(p => p.Ekskul))];
-            selEkskul.innerHTML = '<option value="" disabled selected>-- Pilih Ekskul --</option>';
-            uniqueEkskulPaid.forEach(eks => {
-                selEkskul.innerHTML += `<option value="${eks}">${eks}</option>`;
-            });
-            initInvoiceFormEvents(); // Re-init
-        }
-
-        // ================= 4. ENGINE: PROSES DATA & RENDER UI =================
-        let currentPiutangList = []; // Simpan data piutang untuk modal
-
-        function processAndRenderData(targetMonth) {
-            document.getElementById('home-month-display').innerText = targetMonth + " 2026";
-            
-            // --- A. Hitung Pemasukan (Income) ---
-            const incomeCurrent = rawPembayaran.filter(p => p["Bulan Dibayar"] === targetMonth).reduce((sum, p) => sum + Number(p.Nominal), 0);
-            document.getElementById('kpi-income').innerText = formatRp(incomeCurrent);
-            
-            // Hitung persentase growth (perbandingan bulan lalu)
-            const idxBulan = BULAN_AKADEMIK.indexOf(targetMonth);
-            const prevMonth = idxBulan > 0 ? BULAN_AKADEMIK[idxBulan-1] : null;
-            const incomePrev = prevMonth ? rawPembayaran.filter(p => p["Bulan Dibayar"] === prevMonth).reduce((sum, p) => sum + Number(p.Nominal), 0) : 0;
-            
-            let growthTxt = "+0%";
-            if(incomePrev > 0) {
-                const diff = ((incomeCurrent - incomePrev) / incomePrev) * 100;
-                growthTxt = (diff > 0 ? "+" : "") + diff.toFixed(1) + "%";
-            }
-            document.getElementById('kpi-income-growth').innerText = `${growthTxt} dari bulan lalu`;
-
-            // --- B. Hitung Piutang (AR) ---
-            currentPiutangList = [];
-            let totalPiutang = 0;
-            let targetIncomeLunas = incomeCurrent; // Uang yang sudah masuk
-            let targetIncomeTotal = incomeCurrent; // Uang yang harusnya masuk (Lunas + Piutang)
-
-            rawPendaftaran.forEach(siswa => {
-                if (siswa["Status Ekskul"] !== "Aktif") return;
-                const eks = rawEkskul.find(e => e["Nama Ekskul"] === siswa.Ekstrakurikuler);
-                if (!eks || Number(eks["Biaya Bulanan"]) === 0) return; // Skip yang gratis
-                
-                const nominalTagihan = Number(eks["Biaya Bulanan"]);
-                const isPaid = rawPembayaran.find(p => p["Nama Siswa"] === siswa["Nama Siswa"] && p.Ekskul === siswa.Ekstrakurikuler && p["Bulan Dibayar"] === targetMonth);
-                
-                if (!isPaid) {
-                    totalPiutang += nominalTagihan;
-                    targetIncomeTotal += nominalTagihan;
-                    currentPiutangList.push({
-                        name: siswa["Nama Siswa"], kelas: siswa.Kelas,
-                        ekskul: siswa.Ekstrakurikuler, nominal: nominalTagihan, wa: siswa["No Wa"]
-                    });
-                }
-            });
-
-            document.getElementById('kpi-piutang').innerText = formatRp(totalPiutang);
-            document.getElementById('kpi-piutang-count').innerText = `${currentPiutangList.length} tagihan belum lunas`;
-
-            // Update Ring Chart (Rasio Lunas)
-            let rasioLunas = 100;
-            if(targetIncomeTotal > 0) {
-                rasioLunas = Math.round((targetIncomeLunas / targetIncomeTotal) * 100);
-            }
-            document.getElementById('kpi-ratio').innerText = rasioLunas + "%";
-            renderIncomeRing(rasioLunas);
-
-            // --- C. Hitung Kewajiban Honor Pembina (AP) ---
-            let totalHonor = 0;
-            let totalHadirSiswa = 0;
-            rawAbsensi.forEach(a => {
-                if(a.Bulan === targetMonth && a["Status Kehadiran"] === "Hadir") {
-                    totalHadirSiswa++;
-                    totalHonor += HONOR_PER_ATTENDANCE;
-                }
-            });
-            document.getElementById('kpi-honor').innerText = formatRp(totalHonor);
-            document.getElementById('kpi-honor-count').innerText = `Total Kehadiran Siswa: ${totalHadirSiswa}`;
-
-            // --- D. Render Charts ---
-            renderRegistrationTrendChart();
-            renderEkskulPerformanceChart(targetMonth);
-
-            // --- E. Sync Table Coach Payment ---
-            document.getElementById('coach-month-filter').value = targetMonth;
-            renderCoachTable(targetMonth);
-        }
-
-        // ================= 5. CHARTS RENDERING =================
-        function renderIncomeRing(rasioLunas) {
-            const ctx = document.getElementById('incomeRingChart').getContext('2d');
-            const gradient = ctx.createLinearGradient(0, 0, 100, 100);
-            gradient.addColorStop(0, '#0ea5e9'); // Cyan
-            gradient.addColorStop(0.5, '#10b981'); // Emerald
-            gradient.addColorStop(1, '#f43f5e'); // Rose
-
-            if(incomeRingObj) incomeRingObj.destroy();
-            incomeRingObj = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    datasets: [{
-                        data: [rasioLunas, 100 - rasioLunas],
-                        backgroundColor: [gradient, 'rgba(255,255,255,0.05)'],
-                        borderWidth: 0,
-                        circumference: 360,
-                        rotation: -90,
-                        borderRadius: 5
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false, cutout: '80%',
-                    plugins: { tooltip: { enabled: false }, legend: { display: false } }
-                }
-            });
-        }
-
-        function renderRegistrationTrendChart() {
-            const ctx = document.getElementById('trendChart').getContext('2d');
-            if(trendChartObj) trendChartObj.destroy();
-            
-            // Ekstrak bulan dari Timestamp rawPendaftaran
-            let trendData = {};
-            rawPendaftaran.forEach(p => {
-                const date = new Date(p.Timestamp);
-                if(!isNaN(date)) {
-                    const monthName = date.toLocaleString('id-ID', { month: 'long' });
-                    trendData[monthName] = (trendData[monthName] || 0) + 1;
-                }
-            });
-
-            // Ambil 6 bulan terakhir yang ada datanya
-            const labels = Object.keys(trendData).slice(-6);
-            const dataCounts = Object.values(trendData).slice(-6);
-
-            // Hitung Growth (Bulan ini vs Bulan lalu dari chart)
-            let growthStr = "0%"; let growthClass = "text-emerald-400"; let glowClass = "text-glow-emerald";
-            if(dataCounts.length >= 2) {
-                const curr = dataCounts[dataCounts.length-1];
-                const prev = dataCounts[dataCounts.length-2];
-                if(prev > 0) {
-                    const g = Math.round(((curr - prev)/prev)*100);
-                    if (g > 100) {
-                        growthStr = "++100%";
-                    } else {
-                        growthStr = (g > 0 ? "+" : "") + g + "%";
-                    }
-                    if(g < 0) { growthClass = "text-rose-400"; glowClass = "glow-rose"; }
-                }
-            }
-            const elGrowth = document.getElementById('trend-growth');
-            elGrowth.innerText = growthStr;
-            elGrowth.className = `text-5xl font-black ${growthClass} ${glowClass} tracking-tighter drop-shadow-2xl`;
-
-            const bgColors = ['rgba(244, 63, 94, 0.9)', 'rgba(168, 85, 247, 0.9)', 'rgba(59, 130, 246, 0.9)', 'rgba(6, 182, 212, 0.9)', 'rgba(16, 185, 129, 0.9)', 'rgba(251, 191, 36, 1)'];
-
-            trendChartObj = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: dataCounts,
-                        backgroundColor: bgColors.slice(0, labels.length),
-                        borderColor: 'rgba(15, 23, 42, 1)',
-                        borderWidth: 3, hoverOffset: 15, borderRadius: 10
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false, cutout: '82%',
-                    layout: { padding: { bottom: 10 } },
-                    plugins: { 
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                            titleFont: { size: 12, family: 'Inter' },
-                            bodyFont: { size: 15, weight: 'bold', family: 'Inter' },
-                            padding: 12, borderColor: 'rgba(6, 182, 212, 0.3)', borderWidth: 1,
-                            callbacks: { label: function(context) { return ` Pendaftar: ${context.raw} Siswa`; } }
-                        }
-                    }
-                }
-            });
-
-            // Generate Custom Legend
-            const legendContainer = document.getElementById('trend-legend');
-            legendContainer.innerHTML = '';
-            labels.forEach((lbl, i) => {
-                const color = bgColors[i % bgColors.length];
-                const isLast = i === labels.length - 1;
-                legendContainer.innerHTML += `
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full ${isLast ? 'shadow-[0_0_8px_rgba(251,191,36,1)]' : ''}" style="background-color: ${color};"></span>
-                        <span class="text-[11px] ${isLast ? 'text-amber-400 font-bold' : 'text-slate-300'}">${lbl}</span>
-                    </div>`;
-            });
-        }
-
-        function renderEkskulPerformanceChart(targetMonth) {
-            const ctx = document.getElementById('performanceChart').getContext('2d');
-            if(perfChartObj) perfChartObj.destroy();
-            
-            const gradientBar = ctx.createLinearGradient(0, 400, 0, 0);
-            gradientBar.addColorStop(0, 'rgba(6, 182, 212, 0.2)'); 
-            gradientBar.addColorStop(0.5, 'rgba(59, 130, 246, 0.8)'); 
-            gradientBar.addColorStop(1, 'rgba(168, 85, 247, 1)');
-
-            let labels = []; let dataSiswaAktif = []; let dataHadirPersen = [];
-            
-            rawEkskul.forEach(eks => {
-                const eksName = eks["Nama Ekskul"];
-                // 1. Hitung total siswa aktif
-                const aktif = rawPendaftaran.filter(p => p.Ekstrakurikuler === eksName && p["Status Ekskul"] === "Aktif").length;
-                if(aktif > 0) {
-                    labels.push(eksName);
-                    dataSiswaAktif.push(aktif);
-                    
-                    // 2. Hitung persentase kehadiran
-                    const totalHadir = rawAbsensi.filter(a => a.Bulan === targetMonth && a["Nama Ekskul"] === eksName && a["Status Kehadiran"] === "Hadir").length;
-                    const expectedHadir = aktif * 4; // Asumsi 4 minggu sebulan
-                    const persenHadir = expectedHadir > 0 ? Math.round((totalHadir / expectedHadir) * 100) : 0;
-                    dataHadirPersen.push(persenHadir > 100 ? 100 : persenHadir); // Cap at 100%
-                }
-            });
-
-            perfChartObj = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            type: 'bar', label: 'Jumlah Siswa Aktif', data: dataSiswaAktif,
-                            backgroundColor: gradientBar, borderRadius: 8, order: 2, barPercentage: 0.5, categoryPercentage: 0.8
-                        },
-                        {
-                            type: 'line', label: '% Kehadiran', data: dataHadirPersen,
-                            borderColor: '#34d399', borderWidth: 4, tension: 0.4,
-                            pointBackgroundColor: '#0f172a', pointBorderColor: '#34d399', pointBorderWidth: 3, pointRadius: 6, pointHoverRadius: 8,
-                            yAxisID: 'percentage', order: 1
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: {size: 11, family:'Inter'} } } },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { font: {family: 'Inter', weight: '600'}, color: '#94a3b8' } },
-                        y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.05)' }, title: { display: true, text: 'Total Siswa', font: {size: 10, weight: 'bold'}, color: '#64748b' } },
-                        percentage: { position: 'right', beginAtZero: true, max: 100, grid: { display: false }, ticks: { callback: function(value){return value+'%'} }, title: { display: true, text: 'Rata-rata Hadir (%)', font: {size: 10, weight: 'bold'}, color: '#64748b' } }
-                    }
-                }
-            });
-        }
-
-        // ================= 6. MODAL PIUTANG =================
-        function openModalPiutang() {
-            const tbody = document.getElementById('piutang-table-body');
-            tbody.innerHTML = '';
-            
-            if(currentPiutangList.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-500 font-semibold">Alhamdulillah, tidak ada piutang bulan ini!</td></tr>';
-            } else {
-                currentPiutangList.forEach(p => {
-                    let wa = p.wa.toString().replace(/\D/g,'');
-                    if(wa.startsWith('0')) wa = '62' + wa.substring(1);
-
-                    tbody.innerHTML += `
-                        <tr class="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors group">
-                            <td class="p-4">
-                                <p class="font-bold text-white text-sm group-hover:text-amber-400 transition-colors">${p.name}</p>
-                                <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">${p.kelas}</p>
-                            </td>
-                            <td class="p-4">
-                                <p class="font-semibold text-cyan-400 text-sm">${p.ekskul}</p>
-                                <p class="text-xs text-rose-400 mt-0.5 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i> Belum Lunas</p>
-                            </td>
-                            <td class="p-4 text-center">
-                                <span class="inline-block bg-slate-900 text-white font-bold px-3 py-1.5 rounded-lg border border-slate-700 shadow-inner text-sm">
-                                    ${formatRp(p.nominal)}
-                                </span>
-                            </td>
-                            <td class="p-4 text-right">
-                                <a href="https://wa.me/${wa}" target="_blank" class="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white px-3 py-1.5 rounded-lg font-bold transition-all text-xs shadow-sm">
-                                    <i data-lucide="message-circle" class="w-4 h-4"></i> Chat Ortu
-                                </a>
-                            </td>
-                        </tr>
-                    `;
-                });
-            }
-            
-            document.getElementById('piutang-modal-summary').innerText = `Total: ${currentPiutangList.length} Siswa Menunggak`;
-            lucide.createIcons();
-            
-            const modal = document.getElementById('modal-piutang');
-            const content = document.getElementById('modal-piutang-content');
-            modal.classList.remove('hidden');
-            setTimeout(() => { modal.classList.remove('opacity-0'); content.classList.remove('scale-95'); }, 10);
-        }
-
-        function closeModalPiutang() {
-            const modal = document.getElementById('modal-piutang');
-            const content = document.getElementById('modal-piutang-content');
-            modal.classList.add('opacity-0'); content.classList.add('scale-95');
-            setTimeout(() => modal.classList.add('hidden'), 300);
-        }
-
-        // ================= 7. INVOICE LOGIC =================
-        const selInvEkskul = document.getElementById('inv-ekskul');
-        const selInvSiswa = document.getElementById('inv-siswa');
-        const selInvBulan = document.getElementById('inv-bulan');
-
-        function initInvoiceFormEvents() {
-            selInvEkskul.addEventListener('change', (e) => {
-                const eksName = e.target.value;
-                selInvSiswa.innerHTML = '<option value="" disabled selected>-- Pilih Siswa --</option>';
-                
-                const siswaPaid = rawPembayaran.filter(p => p.Ekskul === eksName);
-                const uniqueSiswa = [...new Set(siswaPaid.map(p => p["Nama Siswa"]))];
-
-                if(uniqueSiswa.length > 0) {
-                    uniqueSiswa.forEach(sName => {
-                        selInvSiswa.innerHTML += `<option value="${sName}">${sName}</option>`;
-                    });
-                    selInvSiswa.disabled = false;
-                } else {
-                    selInvSiswa.innerHTML = '<option value="" disabled selected>-- Tidak ada data --</option>';
-                    selInvSiswa.disabled = true;
-                }
-                selInvBulan.innerHTML = '<option value="" disabled selected>-- Pilih Siswa Dulu --</option>';
-                selInvBulan.disabled = true;
-                document.getElementById('invoice-print-area').classList.add('hidden');
-                document.getElementById('invoice-placeholder').classList.remove('hidden');
-            });
-
-            selInvSiswa.addEventListener('change', (e) => {
-                const sName = e.target.value;
-                const eksName = selInvEkskul.value;
-                
-                selInvBulan.innerHTML = '<option value="" disabled selected>-- Pilih Bulan --</option>';
-                
-                const studentPayments = rawPembayaran.filter(p => p["Nama Siswa"] === sName && p.Ekskul === eksName);
-
-                if(studentPayments.length > 0) {
-                    studentPayments.forEach(p => {
-                        selInvBulan.innerHTML += `<option value="${p['Bulan Dibayar']}">${p['Bulan Dibayar']} 2026</option>`;
-                    });
-                    selInvBulan.disabled = false;
-                } else {
-                    selInvBulan.innerHTML = '<option value="" disabled selected>-- Belum ada lunas --</option>';
-                    selInvBulan.disabled = true;
-                }
-                document.getElementById('invoice-print-area').classList.add('hidden');
-                document.getElementById('invoice-placeholder').classList.remove('hidden');
-            });
-        }
-
-        document.getElementById('invoice-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const eksName = selInvEkskul.value;
-            const sName = selInvSiswa.value;
-            const bVal = selInvBulan.value;
-
-            if(!eksName || !sName || !bVal) { alert("Lengkapi semua filter!"); return; }
-
-            const paymentRecord = rawPembayaran.find(p => p["Nama Siswa"] === sName && p.Ekskul === eksName && p["Bulan Dibayar"] === bVal);
-            const studentRecord = rawPendaftaran.find(p => p["Nama Siswa"] === sName);
-
-            if(!paymentRecord) { alert("Data pembayaran tidak ditemukan!"); return; }
-
-            document.getElementById('nota-ref').innerText = `INV-AW15-${Math.floor(1000 + Math.random() * 9000)}`;
-            const payDate = new Date(paymentRecord.Timestamp);
-            document.getElementById('nota-date').innerText = !isNaN(payDate) ? `${payDate.getDate().toString().padStart(2,'0')}/${(payDate.getMonth()+1).toString().padStart(2,'0')}/${payDate.getFullYear()}` : paymentRecord.Timestamp;
-            
-            document.getElementById('nota-nama').innerText = sName;
-            document.getElementById('nota-kelas').innerText = `Kelas ${studentRecord ? studentRecord.Kelas : '-'}`;
-            document.getElementById('nota-ekskul').innerText = `Iuran Bulanan ${eksName}`;
-            document.getElementById('nota-bulan').innerText = `${bVal} 2026`;
-            
-            const strNominal = formatRp(paymentRecord.Nominal);
-            document.getElementById('nota-nominal').innerText = strNominal;
-            document.getElementById('nota-total').innerText = strNominal;
-
-            const linkBukti = document.getElementById('nota-bukti-link');
-            if(paymentRecord["Bukti Transfer"]) {
-                linkBukti.onclick = () => window.open(paymentRecord["Bukti Transfer"], '_blank');
-                linkBukti.classList.remove('hidden');
-            } else {
-                linkBukti.classList.add('hidden');
-            }
-
-            document.getElementById('invoice-placeholder').classList.add('hidden');
-            document.getElementById('invoice-print-area').classList.remove('hidden');
-        });
-
-        // ================= 8. COACH PAYMENT LOGIC =================
-        function renderCoachTable(targetMonth) {
-            const tbody = document.getElementById('coach-table-body');
-            tbody.innerHTML = '';
-            let grandTotal = 0;
-
-            rawPembina.forEach((coach, idx) => {
-                const eksName = coach["Ekskul Binaan"];
-                
-                const totalHadirSiswa = rawAbsensi.filter(a => a.Bulan === targetMonth && a["Nama Ekskul"] === eksName && a["Status Kehadiran"] === "Hadir").length;
-                
-                const honor = totalHadirSiswa * HONOR_PER_ATTENDANCE;
-                grandTotal += honor;
-
-                const bgClass = idx % 2 === 0 ? 'bg-transparent' : 'bg-slate-800/30';
-                
-                tbody.innerHTML += `
-                    <tr class="${bgClass} border-b border-slate-700/50 hover:bg-slate-700/50 transition">
-                        <td class="p-4 text-center text-slate-500">${idx + 1}</td>
-                        <td class="p-4 font-bold text-white flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-cyan-400 border border-slate-600 shadow-sm">
-                                ${coach["Nama Guru"] ? coach["Nama Guru"].charAt(0) : '-'}
-                            </div>
-                            ${coach["Nama Guru"]}
-                        </td>
-                        <td class="p-4 text-amber-400 font-medium">${eksName}</td>
-                        <td class="p-4 text-slate-400 font-mono text-xs">${coach["No Rekening"] || '-'}</td>
-                        <td class="p-4 text-center">
-                            <span class="inline-block px-3 py-1 ${totalHadirSiswa > 0 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-slate-800 text-slate-500 border-slate-700'} rounded-lg font-bold border">
-                                ${totalHadirSiswa} Kehadiran Siswa
-                            </span>
-                        </td>
-                        <td class="p-4 text-right font-bold text-white tracking-wide">
-                            ${formatRp(honor)}
-                        </td>
-                    </tr>
-                `;
-            });
-
-            document.getElementById('coach-grand-total').innerText = formatRp(grandTotal);
-        }
-
-        // ================= TABS NAVIGATION LOGIC =================
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => { el.classList.add('hidden'); el.classList.remove('block'); });
-            document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('text-amber-400', 'bg-slate-700/50', 'shadow-sm', 'active-tab'); btn.classList.add('text-slate-400'); });
-
-            document.getElementById(tabId).classList.remove('hidden'); document.getElementById(tabId).classList.add('block');
-            
-            const activeBtn = document.getElementById('btn-' + tabId);
-            activeBtn.classList.add('text-amber-400', 'bg-slate-700/50', 'shadow-sm', 'active-tab'); activeBtn.classList.remove('text-slate-400');
-        }
-    </script>
+    <!-- ================= LOADER GLOBAL ================= -->
+    <div id="global-loader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="relative w-20 h-20 flex items-center justify-center mb-4">
+            <div class="absolute inset-0 border-4 border-slate-700 rounded-full"></div>
+            <div class="absolute inset-0 border-4 border-amber-400 rounded-full border-t-transparent animate-spin"></div>
+            <i data-lucide="shield" class="w-8 h-8 text-amber-400 animate-pulse"></i>
+        </div>
+        <p id="loader-text" class="text-amber-400 font-bold text-lg tracking-widest uppercase">Sinkronisasi Data...</p>
+    </div>
+
+    <!-- ================= VIEW: LOGIN ================= -->
+    <div id="view-login" class="flex-grow flex items-center justify-center p-4 relative z-10 min-h-screen bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-800 via-slate-900 to-black">
+        <div class="glass-panel rounded-2xl shadow-2xl w-full max-w-md overflow-hidden relative z-10 border-t-4 border-amber-400 fade-in p-8">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4 border border-amber-400 glow-amber shadow-[0_0_15px_rgba(251,191,36,0.3)]">
+                    <i data-lucide="shield" class="w-8 h-8 text-amber-400"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-1 tracking-wider">COMMAND CENTER</h2>
+                <p class="text-slate-400 text-sm">Sistem Manajemen Ekstrakurikuler</p>
+            </div>
+            
+            <form id="login-form" class="space-y-6">
+                <div id="login-error" class="hidden bg-rose-500/20 text-rose-300 text-sm p-3 rounded-lg flex items-start gap-2 border border-rose-500/50">
+                    <i data-lucide="alert-circle" class="w-4 h-4 mt-0.5 flex-shrink-0"></i>
+                    <span id="login-error-msg">Username atau Password salah!</span>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-2">Admin ID</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i data-lucide="user" class="w-5 h-5 text-slate-500"></i>
+                        </div>
+                        <input type="text" id="login-username" required class="w-full pl-10 pr-4 py-3 bg-slate-800/80 border border-slate-600 rounded-xl focus:ring-2 focus:ring-amber-400 outline-none transition text-white placeholder-slate-500" placeholder="Masukkan ID Admin" />
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-2">Password</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i data-lucide="lock" class="w-5 h-5 text-slate-500"></i>
+                        </div>
+                        <input type="password" id="login-pass" required class="w-full pl-10 pr-4 py-3 bg-slate-800/80 border border-slate-600 rounded-xl focus:ring-2 focus:ring-amber-400 outline-none transition text-white placeholder-slate-500" placeholder="••••••••" />
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full bg-amber-400 text-slate-900 py-3 rounded-xl font-bold text-lg hover:bg-amber-300 transition shadow-[0_0_20px_rgba(251,191,36,0.4)] mt-4 flex items-center justify-center gap-2">
+                    <span>Akses Panel</span>
+                    <i data-lucide="log-in" class="w-5 h-5"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= VIEW: DASHBOARD ================= -->
+    <div id="view-dashboard" class="hidden flex-col min-h-screen">
+        
+        <!-- Top Navbar (TABS) -->
+        <nav class="glass-panel sticky top-0 z-40 border-b border-slate-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-center h-auto md:h-20 py-4 md:py-0 gap-4">
+                    
+                    <!-- Branding -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-amber-400 rounded-lg flex items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.5)]">
+                            <i data-lucide="activity" class="w-6 h-6 text-slate-900"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg leading-tight tracking-wide text-white glow-amber">MANAGEMENT PANEL</h1>
+                            <p class="text-xs text-slate-400">Al Wildan 15 Bekasi - <span id="admin-name-display" class="text-amber-400 font-semibold">Admin</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Tabs Menu -->
+                    <div class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700 overflow-x-auto w-full md:w-auto">
+                        <button onclick="switchTab('tab-home')" id="btn-tab-home" class="tab-btn active-tab flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all text-amber-400 bg-slate-700/50 shadow-sm">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Home
+                        </button>
+                        <button onclick="switchTab('tab-invoice')" id="btn-tab-invoice" class="tab-btn flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Payment Printed
+                        </button>
+                        <button onclick="switchTab('tab-coach')" id="btn-tab-coach" class="tab-btn flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white">
+                            <i data-lucide="users" class="w-4 h-4"></i> Coach Payment
+                        </button>
+                    </div>
+
+                    <!-- Logout -->
+                    <button onclick="logout()" class="p-2 text-rose-400 hover:bg-rose-500/20 rounded-lg transition border border-transparent hover:border-rose-500/50" title="Logout">
+                        <i data-lucide="power" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+            
+            <!-- ================= TAB 1: HOME (Dashboard) ================= -->
+            <div id="tab-home" class="tab-content fade-in block">
+                
+                <!-- Header & Filter -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white mb-1 tracking-wide">Financial Overview</h2>
+                        <p class="text-sm text-slate-400">Ringkasan performa finansial bulan <span id="home-month-display" class="text-amber-400 font-semibold">Memuat...</span></p>
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <button onclick="fetchDashboardData()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-600 transition" title="Refresh Data">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                        </button>
+                        <div class="glass-panel px-4 py-2 rounded-xl border border-cyan-500/30 flex items-center gap-3 shadow-[0_0_15px_rgba(6,182,212,0.15)]">
+                            <label class="text-sm font-semibold text-slate-300"><i data-lucide="filter" class="inline w-4 h-4 mr-1 text-cyan-400"></i> Data Periode:</label>
+                            <select id="home-month-filter" class="bg-slate-800 border border-slate-600 rounded-lg text-cyan-400 font-bold px-3 py-1 outline-none focus:ring-2 focus:ring-cyan-500 cursor-pointer">
+                                <!-- Generated by JS -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Income Card -->
+                    <div class="glass-panel p-6 rounded-2xl relative overflow-hidden glow-emerald border-t-4 border-t-emerald-500 group flex justify-between items-center">
+                        <div class="relative z-10">
+                            <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-2">
+                                <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-400"></i> Total Pemasukan
+                            </p>
+                            <h3 class="text-3xl font-extrabold text-white tracking-tight" id="kpi-income">Rp 0</h3>
+                            <p class="text-xs text-emerald-400 mt-2 font-medium bg-emerald-500/10 inline-block px-2 py-1 rounded border border-emerald-500/20" id="kpi-income-growth">
+                                +0% dari bulan lalu
+                            </p>
+                        </div>
+                        
+                        <!-- Circular Chart Container -->
+                        <div class="relative w-24 h-24 flex-shrink-0 z-10 transition-transform duration-500 group-hover:scale-110 flex flex-col items-center">
+                            <canvas id="incomeRingChart"></canvas>
+                            <div class="absolute inset-0 flex items-center justify-center flex-col pointer-events-none pb-2">
+                                <span class="text-lg font-extrabold text-white mt-1" id="kpi-ratio">0%</span>
+                            </div>
+                            <p class="absolute -bottom-1 text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center w-full whitespace-nowrap bg-slate-900/50 rounded px-1">Rasio Lunas</p>
+                        </div>
+                    </div>
+
+                    <!-- AR Card (Piutang) - Clickable -->
+                    <div onclick="openModalPiutang()" class="glass-panel p-6 rounded-2xl relative overflow-hidden border-t-4 border-t-amber-500 group cursor-pointer hover:bg-slate-800 hover:shadow-[0_0_25px_rgba(251,191,36,0.2)] transition-all duration-300">
+                        <div class="absolute right-0 top-0 opacity-[0.08] transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform duration-500">
+                            <i data-lucide="alert-triangle" class="w-32 h-32 text-amber-400"></i>
+                        </div>
+                        <div class="relative z-10 flex flex-col h-full justify-between">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-2">
+                                    <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i> Piutang Pembayaran
+                                </p>
+                                <h3 class="text-3xl font-extrabold text-white tracking-tight" id="kpi-piutang">Rp 0</h3>
+                                <p class="text-xs text-amber-400 mt-2 font-medium bg-amber-500/10 inline-block px-2 py-1 rounded border border-amber-500/20" id="kpi-piutang-count">
+                                    0 siswa belum lunas
+                                </p>
+                            </div>
+                            <div class="mt-4 flex items-center text-xs font-semibold text-slate-400 group-hover:text-amber-400 transition-colors">
+                                Lihat detail tunggakan <i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AP Card (Hutang Honor) -->
+                    <div class="glass-panel p-6 rounded-2xl relative overflow-hidden glow-rose border-t-4 border-t-rose-500 group">
+                        <div class="absolute right-0 top-0 opacity-[0.08] transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform duration-500">
+                            <i data-lucide="users" class="w-32 h-32 text-rose-400"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-2">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-400"></i> Kewajiban Honor Pembina
+                            </p>
+                            <h3 class="text-3xl font-extrabold text-white tracking-tight" id="kpi-honor">Rp 0</h3>
+                            <p class="text-xs text-rose-400 mt-2 font-medium bg-rose-500/10 inline-block px-2 py-1 rounded border border-rose-500/20" id="kpi-honor-count">
+                                Total Kehadiran Siswa: 0
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Area Chart (Futuristic Doughnut Trend) -->
+                    <div class="glass-panel p-6 rounded-2xl lg:col-span-1 border border-slate-700/50 shadow-[0_0_20px_rgba(0,0,0,0.6)] flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2 tracking-wide">
+                                <i data-lucide="aperture" class="w-5 h-5 text-cyan-400"></i> Pendaftar Baru
+                            </h3>
+                            <span class="text-xs font-mono text-cyan-500 bg-cyan-900/30 px-2 py-1 rounded border border-cyan-800/50">LIVE</span>
+                        </div>
+                        
+                        <div class="relative flex-grow w-full flex items-center justify-center min-h-[220px]">
+                            <canvas id="trendChart"></canvas>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-6">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">Growth</span>
+                                <span class="text-5xl font-black text-emerald-400 text-glow-emerald tracking-tighter drop-shadow-2xl" id="trend-growth">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Custom HTML Legend -->
+                        <div class="flex justify-center flex-wrap gap-x-4 gap-y-2 mt-4" id="trend-legend">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Bar/Mixed Chart (Futuristic Ekskul Performance) -->
+                    <div class="glass-panel p-6 rounded-2xl lg:col-span-2 border border-slate-700/50 shadow-[0_0_20px_rgba(0,0,0,0.6)]">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2 tracking-wide">
+                            <i data-lucide="bar-chart-2" class="w-5 h-5 text-amber-400"></i> Performa Ekstrakurikuler
+                        </h3>
+                        <div class="relative h-64 w-full">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 2: PAYMENT PRINTED ================= -->
+            <div id="tab-invoice" class="tab-content hidden fade-in">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-white mb-1">Cetak Nota Pembayaran</h2>
+                    <p class="text-sm text-slate-400">Filter data histori pembayaran siswa untuk mencetak struk resmi.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Filter -->
+                    <div class="glass-panel p-6 rounded-2xl lg:col-span-1 h-fit">
+                        <form id="invoice-form" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-300 mb-2">Pilih Ekskul</label>
+                                <select id="inv-ekskul" class="w-full px-4 py-2 bg-slate-800 border border-slate-600 rounded-lg focus:ring-2 focus:ring-amber-400 outline-none text-white">
+                                    <option value="" disabled selected>-- Pilih Ekskul --</option>
+                                    <!-- Populated via JS -->
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-300 mb-2">Pilih Siswa</label>
+                                <select id="inv-siswa" disabled class="w-full px-4 py-2 bg-slate-800 border border-slate-600 rounded-lg focus:ring-2 focus:ring-amber-400 outline-none text-white disabled:opacity-50">
+                                    <option value="" disabled selected>-- Pilih Ekskul Dulu --</option>
+                                    <!-- Populated via JS -->
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-300 mb-2">Bulan (Yang Sudah Lunas)</label>
+                                <select id="inv-bulan" disabled class="w-full px-4 py-2 bg-slate-800 border border-slate-600 rounded-lg focus:ring-2 focus:ring-amber-400 outline-none text-white disabled:opacity-50">
+                                    <option value="" disabled selected>-- Pilih Siswa Dulu --</option>
+                                    <!-- Populated via JS -->
+                                </select>
+                            </div>
+
+                            <button type="submit" id="btn-generate-inv" class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-bold hover:bg-blue-500 transition shadow-lg mt-4 flex justify-center items-center gap-2 border border-blue-400/30">
+                                <i data-lucide="file-search" class="w-4 h-4"></i> Tampilkan Nota
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Preview Invoice Area -->
+                    <div class="lg:col-span-2">
+                        <div id="invoice-placeholder" class="glass-panel p-12 rounded-2xl flex flex-col items-center justify-center text-slate-500 border-2 border-dashed border-slate-700 h-full bg-slate-800/30">
+                            <i data-lucide="receipt" class="w-16 h-16 mb-4 opacity-50"></i>
+                            <p>Silakan filter data di samping untuk menampilkan nota.</p>
+                        </div>
+
+                        <!-- Actual Invoice UI -->
+                        <div id="invoice-print-area" class="hidden bg-white p-8 rounded-2xl shadow-xl relative overflow-hidden">
+                            <!-- Background watermark -->
+                            <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 20px 20px;"></div>
+                            
+                            <!-- Header Nota -->
+                            <div class="flex justify-between items-start border-b-2 border-slate-200 pb-6 mb-6 relative z-10">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-16 h-16 bg-blue-900 rounded-full flex items-center justify-center print-bg-light border-4 border-amber-400 shadow-md">
+                                        <i data-lucide="check-circle" class="w-8 h-8 text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-2xl font-extrabold text-blue-950 uppercase print-text-dark tracking-wide">TANDA TERIMA</h2>
+                                        <p class="text-sm font-semibold text-amber-600">Al Wildan Islamic School 15 Bekasi</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm text-slate-500 font-medium">No. Ref: <span id="nota-ref" class="text-slate-800 font-bold">INV-000</span></p>
+                                    <p class="text-sm text-slate-500 font-medium">Tanggal Pembayaran: <span id="nota-date" class="text-slate-800">01/01/2026</span></p>
+                                </div>
+                            </div>
+
+                            <!-- Detail Siswa -->
+                            <div class="grid grid-cols-2 gap-6 mb-8 relative z-10">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Diterima Dari:</p>
+                                    <p id="nota-nama" class="text-lg font-bold text-blue-950 print-text-dark">Nama Siswa</p>
+                                    <p id="nota-kelas" class="text-sm text-slate-600 font-medium">Kelas -</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Status Pembayaran:</p>
+                                    <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-full text-sm font-bold shadow-sm">LUNAS</span>
+                                </div>
+                            </div>
+
+                            <!-- Tabel Rincian -->
+                            <table class="w-full text-left mb-8 relative z-10">
+                                <thead>
+                                    <tr class="border-b-2 border-slate-800 print-text-dark">
+                                        <th class="py-3 font-bold text-sm uppercase text-slate-800">Deskripsi Pembayaran</th>
+                                        <th class="py-3 font-bold text-sm uppercase text-slate-800 text-center">Bulan</th>
+                                        <th class="py-3 font-bold text-sm uppercase text-slate-800 text-right">Nominal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-slate-200">
+                                        <td id="nota-ekskul" class="py-4 text-slate-700 font-medium">Iuran Ekskul -</td>
+                                        <td id="nota-bulan" class="py-4 text-slate-700 font-medium text-center">-</td>
+                                        <td id="nota-nominal" class="py-4 text-slate-800 font-bold text-right">Rp 0</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="2" class="py-4 text-right font-bold text-slate-800 uppercase print-text-dark">Total Dibayar:</td>
+                                        <td id="nota-total" class="py-4 text-right font-extrabold text-xl text-blue-900 print-text-dark">Rp 0</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+
+                            <!-- Footer Nota & Action -->
+                            <div class="flex justify-between items-end relative z-10 mt-12">
+                                <div>
+                                    <p class="text-xs text-slate-400 italic">*Nota ini sah dan diterbitkan otomatis oleh sistem.</p>
+                                    <p class="text-xs text-blue-600 font-medium mt-1 cursor-pointer hover:underline print:hidden" id="nota-bukti-link" target="_blank">Lihat Bukti Transfer</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-sm text-slate-600 mb-10">Finance / Administrasi</p>
+                                    <p class="text-sm font-bold text-slate-800 border-t border-slate-300 pt-1 px-4" id="nota-admin-name">Mochamad Wahyu Ardiatama</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Print Button -->
+                            <div class="mt-8 pt-4 border-t border-slate-100 flex justify-end print:hidden relative z-10">
+                                <button window.print()" class="bg-amber-400 text-blue-950 px-6 py-2.5 rounded-lg font-bold shadow-[0_4px_10px_rgba(251,191,36,0.3)] hover:bg-amber-500 hover:-translate-y-0.5 transform transition flex items-center gap-2">
+                                    <i data-lucide="printer" class="w-5 h-5"></i> Print to PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 3: COACH PAYMENT ================= -->
+            <div id="tab-coach" class="tab-content hidden fade-in">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white mb-1">Rekap Honor Pembina</h2>
+                        <p class="text-sm text-slate-400">Estimasi pembayaran gaji instruktur/pembina berdasarkan total kehadiran siswa.</p>
+                    </div>
+                    
+                    <div class="glass-panel px-4 py-2 rounded-lg border border-slate-700 flex items-center gap-3">
+                        <label class="text-sm font-semibold text-slate-300"><i data-lucide="calendar" class="inline w-4 h-4 mr-1 text-cyan-400"></i> Filter Bulan:</label>
+                        <select id="coach-month-filter" class="bg-slate-800 border border-slate-600 rounded text-amber-400 font-bold px-2 py-1 outline-none focus:ring-2 focus:ring-amber-400">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="glass-panel rounded-xl overflow-hidden border border-slate-700 shadow-xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-800 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-700">
+                                    <th class="p-4 font-semibold w-16 text-center">No</th>
+                                    <th class="p-4 font-semibold">Nama Pembina</th>
+                                    <th class="p-4 font-semibold">Ekstrakurikuler</th>
+                                    <th class="p-4 font-semibold">No. Rekening</th>
+                                    <th class="p-4 font-semibold text-center">Total Hadir Siswa</th>
+                                    <th class="p-4 font-semibold text-right">Estimasi Honor (Rp)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coach-table-body" class="text-sm text-slate-300">
+                                <!-- Populated via JS -->
+                            </tbody>
+                            <tfoot class="bg-slate-800 border-t border-slate-600">
+                                <tr>
+                                    <td colspan="5" class="p-4 text-right font-bold text-white uppercase tracking-wider">Grand Total Bulan Ini:</td>
+                                    <td id="coach-grand-total" class="p-4 text-right font-extrabold text-amber-400 text-lg">Rp 0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button class="bg-emerald-600 text-white px-6 py-2.5 rounded-lg font-bold shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:bg-emerald-500 transition flex items-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i> Export Data CSV
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ================= MODAL DATA PIUTANG ================= -->
+    <div id="modal-piutang" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 hidden opacity-0 transition-opacity duration-300 px-4 backdrop-blur-sm">
+        <div class="glass-panel rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.8)] w-full max-w-3xl overflow-hidden transform scale-95 transition-transform duration-300 border border-slate-700/50" id="modal-piutang-content">
+            <div class="bg-slate-800/90 px-6 py-4 flex justify-between items-center border-b border-slate-700 shadow-md relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-transparent pointer-events-none"></div>
+                <h3 class="text-xl font-bold text-white flex items-center gap-2 relative z-10 tracking-wide">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400"></i> Detail Siswa Belum Lunas
+                </h3>
+                <button onclick="closeModalPiutang()" class="text-slate-400 hover:text-white transition relative z-10 bg-slate-700/50 p-1.5 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="p-2 overflow-y-auto max-h-[65vh] relative custom-scrollbar">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="text-slate-400 border-b border-slate-700/50 text-[11px] uppercase tracking-wider bg-slate-800/50">
+                            <th class="p-4 font-semibold rounded-tl-lg">Nama Siswa & Kelas</th>
+                            <th class="p-4 font-semibold">Ekskul & Tunggakan</th>
+                            <th class="p-4 font-semibold text-center">Total Tagihan</th>
+                            <th class="p-4 font-semibold text-right rounded-tr-lg">Kontak Ortu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="piutang-table-body" class="text-white text-sm">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-slate-800/80 px-6 py-4 border-t border-slate-700 text-right flex justify-between items-center">
+                <span class="text-slate-400 text-sm" id="piutang-modal-summary">Total: 0 Data</span>
+                <button onclick="closeModalPiutang()" class="px-6 py-2 bg-slate-700 hover:bg-slate-600 border border-slate-600 text-white font-semibold rounded-lg transition shadow-md">Tutup Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SCRIPT LOGIC (FETCH API) ================= -->
+    <script>
+        lucide.createIcons();
+
+        // INI URL GAS LU YANG ASLI, UDAH GUE PASANGIN LANGSUNG
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbw0W_OH5a8C8n9WxjR83--Poqp4rN0QBcEAGYzUR4R0su8-kYOhuT0JEb180s4d2qU4GQ/exec";
+        
+        // Konstanta & Helper Tarif Honor
+        const BULAN_AKADEMIK = ["Juli", "Agustus", "September", "Oktober", "November", "Desember", "Januari", "Februari", "Maret", "April", "Mei", "Juni"];
+        
+        function getTarifHonor(namaEkskul) {
+            const nama = namaEkskul ? namaEkskul.toLowerCase() : "";
+            if (nama.includes("robotic") || nama.includes("panahan")) {
+                return 33750; // Tarif khusus
+            }
+            return 20000; // Tarif default
+        }
+
+        // State & Variabel Data Global
+        let currentAdmin = null;
+        let rawPendaftaran = [];
+        let rawEkskul = [];
+        let rawPembayaran = [];
+        let rawPembina = [];
+        let rawAbsensi = [];
+        
+        // State Chart
+        let trendChartObj = null;
+        let perfChartObj = null;
+        let incomeRingObj = null;
+
+        // Utility: Format Rupiah
+        const formatRp = (angka) => "Rp " + Number(angka).toLocaleString('id-ID');
+
+        // Utility: Loader
+        function showLoader(text = "Sinkronisasi Data...") {
+            document.getElementById('loader-text').innerText = text;
+            const loader = document.getElementById('global-loader');
+            loader.classList.remove('hidden');
+            setTimeout(() => loader.classList.remove('opacity-0'), 10);
+        }
+        function hideLoader() {
+            const loader = document.getElementById('global-loader');
+            loader.classList.add('opacity-0');
+            setTimeout(() => loader.classList.add('hidden'), 300);
+        }
+
+        // ================= 1. LOGIN LOGIC =================
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = document.getElementById('login-username').value;
+            const pass = document.getElementById('login-pass').value;
+            const errorBox = document.getElementById('login-error');
+            
+            errorBox.classList.add('hidden');
+            showLoader("Memeriksa Akses Admin...");
+
+            try {
+                // Fetch Asli ke GAS (Sudah Diaktifkan)
+                const payload = { action: 'adminLogin', username: user, password: pass };
+                const res = await fetch(GAS_URL, { 
+                    method: "POST", 
+                    body: JSON.stringify(payload) 
+                });
+                const result = await res.json();
+
+                if (result.status === "success") {
+                    currentAdmin = result.data;
+                    document.getElementById('admin-name-display').innerText = currentAdmin.nama;
+                    document.getElementById('nota-admin-name').innerText = currentAdmin.nama;
+                    
+                    document.getElementById('view-login').classList.add('hidden');
+                    document.getElementById('view-dashboard').classList.remove('hidden');
+                    document.getElementById('view-dashboard').classList.add('flex');
+                    
+                    fetchDashboardData();
+                } else {
+                    document.getElementById('login-error-msg').innerText = result.message || "Akses Ditolak!";
+                    errorBox.classList.remove('hidden');
+                    hideLoader();
+                }
+            } catch (err) {
+                document.getElementById('login-error-msg').innerText = "Gagal terhubung ke server.";
+                errorBox.classList.remove('hidden');
+                hideLoader();
+            }
+        });
+
+        function logout() {
+            currentAdmin = null;
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.remove('flex');
+            document.getElementById('view-login').classList.remove('hidden');
+            document.getElementById('login-form').reset();
+        }
+
+        // ================= 2. FETCH DATA DASHBOARD =================
+        async function fetchDashboardData() {
+            showLoader("Menarik Data Terkini...");
+            try {
+                // Fetch Asli ke GAS (Sudah Diaktifkan)
+                const res = await fetch(GAS_URL + "?action=getAdminDashboardData");
+                const dataResult = await res.json();
+                
+                if(dataResult.status !== "success") {
+                    throw new Error(dataResult.message);
+                }
+                
+                const data = dataResult.data;
+
+                rawPendaftaran = data.pendaftaran || [];
+                rawEkskul = data.masterEkskul || [];
+                rawPembayaran = data.pembayaran || [];
+                rawPembina = data.pembina || [];
+                rawAbsensi = data.absensi || [];
+
+                // Setup Filter Dropdowns
+                setupFilters();
+                
+                // Render Default (Bulan Terkini)
+                const currentMonth = document.getElementById('home-month-filter').value;
+                processAndRenderData(currentMonth);
+
+            } catch (err) {
+                alert("Gagal memuat data dari server. Pastikan Deploy sudah terupdate. Error: " + err.message);
+            } finally {
+                hideLoader();
+            }
+        }
+
+        // ================= 3. FILTER SETUP =================
+        function setupFilters() {
+            // Ambil nama bulan ini otomatis
+            const namaBulanIndo = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            const bulanSekarang = namaBulanIndo[new Date().getMonth()];
+            
+            // Populate Dropdown Home & Coach
+            const homeFilter = document.getElementById('home-month-filter');
+            const coachFilter = document.getElementById('coach-month-filter');
+            
+            homeFilter.innerHTML = ''; coachFilter.innerHTML = '';
+            
+            BULAN_AKADEMIK.forEach(b => {
+                const opt1 = new Option(b + " 2026", b);
+                const opt2 = new Option(b + " 2026", b);
+                homeFilter.add(opt1);
+                coachFilter.add(opt2);
+            });
+
+            if (BULAN_AKADEMIK.includes(bulanSekarang)) {
+                homeFilter.value = bulanSekarang;
+                coachFilter.value = bulanSekarang;
+            } else {
+                homeFilter.value = "Juli"; coachFilter.value = "Juli";
+            }
+
+            // Event Listener Filter Dashboard
+            homeFilter.addEventListener('change', (e) => {
+                processAndRenderData(e.target.value);
+            });
+            // Event Listener Filter Coach
+            coachFilter.addEventListener('change', (e) => {
+                renderCoachTable(e.target.value);
+            });
+
+            // Populate Filter Cetak Nota (Berdasarkan rawPembayaran unik)
+            const selEkskul = document.getElementById('inv-ekskul');
+            const uniqueEkskulPaid = [...new Set(rawPembayaran.map(p => p.Ekskul))];
+            selEkskul.innerHTML = '<option value="" disabled selected>-- Pilih Ekskul --</option>';
+            uniqueEkskulPaid.forEach(eks => {
+                selEkskul.innerHTML += `<option value="${eks}">${eks}</option>`;
+            });
+            initInvoiceFormEvents(); // Re-init
+        }
+
+        // ================= 4. ENGINE: PROSES DATA & RENDER UI =================
+        let currentPiutangList = []; // Simpan data piutang untuk modal
+
+        function processAndRenderData(targetMonth) {
+            document.getElementById('home-month-display').innerText = targetMonth + " 2026";
+            
+            // --- A. Hitung Pemasukan (Income) ---
+            const incomeCurrent = rawPembayaran.filter(p => p["Bulan Dibayar"] === targetMonth).reduce((sum, p) => sum + Number(p.Nominal), 0);
+            document.getElementById('kpi-income').innerText = formatRp(incomeCurrent);
+            
+            // Hitung persentase growth (perbandingan bulan lalu)
+            const idxBulan = BULAN_AKADEMIK.indexOf(targetMonth);
+            const prevMonth = idxBulan > 0 ? BULAN_AKADEMIK[idxBulan-1] : null;
+            const incomePrev = prevMonth ? rawPembayaran.filter(p => p["Bulan Dibayar"] === prevMonth).reduce((sum, p) => sum + Number(p.Nominal), 0) : 0;
+            
+            let growthTxt = "+0%";
+            if(incomePrev > 0) {
+                const diff = ((incomeCurrent - incomePrev) / incomePrev) * 100;
+                growthTxt = (diff > 0 ? "+" : "") + diff.toFixed(1) + "%";
+            }
+            document.getElementById('kpi-income-growth').innerText = `${growthTxt} dari bulan lalu`;
+
+            // --- B. Hitung Piutang (AR) ---
+            currentPiutangList = [];
+            let totalPiutang = 0;
+            let targetIncomeLunas = incomeCurrent; // Uang yang sudah masuk
+            let targetIncomeTotal = incomeCurrent; // Uang yang harusnya masuk (Lunas + Piutang)
+
+            rawPendaftaran.forEach(siswa => {
+                if (siswa["Status Ekskul"] !== "Aktif") return;
+                const eks = rawEkskul.find(e => e["Nama Ekskul"] === siswa.Ekstrakurikuler);
+                if (!eks || Number(eks["Biaya Bulanan"]) === 0) return; // Skip yang gratis
+                
+                const nominalTagihan = Number(eks["Biaya Bulanan"]);
+                const isPaid = rawPembayaran.find(p => p["Nama Siswa"] === siswa["Nama Siswa"] && p.Ekskul === siswa.Ekstrakurikuler && p["Bulan Dibayar"] === targetMonth);
+                
+                if (!isPaid) {
+                    totalPiutang += nominalTagihan;
+                    targetIncomeTotal += nominalTagihan;
+                    currentPiutangList.push({
+                        name: siswa["Nama Siswa"], kelas: siswa.Kelas,
+                        ekskul: siswa.Ekstrakurikuler, nominal: nominalTagihan, wa: siswa["No Wa"]
+                    });
+                }
+            });
+
+            document.getElementById('kpi-piutang').innerText = formatRp(totalPiutang);
+            document.getElementById('kpi-piutang-count').innerText = `${currentPiutangList.length} tagihan belum lunas`;
+
+            // Update Ring Chart (Rasio Lunas)
+            let rasioLunas = 100;
+            if(targetIncomeTotal > 0) {
+                rasioLunas = Math.round((targetIncomeLunas / targetIncomeTotal) * 100);
+            }
+            document.getElementById('kpi-ratio').innerText = rasioLunas + "%";
+            renderIncomeRing(rasioLunas);
+
+            // --- C. Hitung Kewajiban Honor Pembina (AP) ---
+            let totalHonor = 0;
+            let totalHadirSiswa = 0;
+            rawAbsensi.forEach(a => {
+                if(a.Bulan === targetMonth && a["Status Kehadiran"] === "Hadir") {
+                    totalHadirSiswa++;
+                    totalHonor += getTarifHonor(a["Nama Ekskul"]);
+                }
+            });
+            document.getElementById('kpi-honor').innerText = formatRp(totalHonor);
+            document.getElementById('kpi-honor-count').innerText = `Total Kehadiran Siswa: ${totalHadirSiswa}`;
+
+            // --- D. Render Charts ---
+            renderRegistrationTrendChart();
+            renderEkskulPerformanceChart(targetMonth);
+
+            // --- E. Sync Table Coach Payment ---
+            document.getElementById('coach-month-filter').value = targetMonth;
+            renderCoachTable(targetMonth);
+        }
+
+        // ================= 5. CHARTS RENDERING =================
+        function renderIncomeRing(rasioLunas) {
+            const ctx = document.getElementById('incomeRingChart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 100, 100);
+            gradient.addColorStop(0, '#0ea5e9'); // Cyan
+            gradient.addColorStop(0.5, '#10b981'); // Emerald
+            gradient.addColorStop(1, '#f43f5e'); // Rose
+
+            if(incomeRingObj) incomeRingObj.destroy();
+            incomeRingObj = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [rasioLunas, 100 - rasioLunas],
+                        backgroundColor: [gradient, 'rgba(255,255,255,0.05)'],
+                        borderWidth: 0,
+                        circumference: 360,
+                        rotation: -90,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '80%',
+                    plugins: { tooltip: { enabled: false }, legend: { display: false } }
+                }
+            });
+        }
+
+        function renderRegistrationTrendChart() {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            if(trendChartObj) trendChartObj.destroy();
+            
+            // Ekstrak bulan dari Timestamp rawPendaftaran
+            let trendData = {};
+            rawPendaftaran.forEach(p => {
+                const date = new Date(p.Timestamp);
+                if(!isNaN(date)) {
+                    const monthName = date.toLocaleString('id-ID', { month: 'long' });
+                    trendData[monthName] = (trendData[monthName] || 0) + 1;
+                }
+            });
+
+            // Ambil 6 bulan terakhir yang ada datanya
+            const labels = Object.keys(trendData).slice(-6);
+            const dataCounts = Object.values(trendData).slice(-6);
+
+            // Hitung Growth (Bulan ini vs Bulan lalu dari chart)
+            let growthStr = "0%"; let growthClass = "text-emerald-400"; let glowClass = "text-glow-emerald";
+            if(dataCounts.length >= 2) {
+                const curr = dataCounts[dataCounts.length-1];
+                const prev = dataCounts[dataCounts.length-2];
+                if(prev > 0) {
+                    const g = Math.round(((curr - prev)/prev)*100);
+                    if (g > 100) {
+                        growthStr = "++100%";
+                    } else {
+                        growthStr = (g > 0 ? "+" : "") + g + "%";
+                    }
+                    if(g < 0) { growthClass = "text-rose-400"; glowClass = "glow-rose"; }
+                }
+            }
+            const elGrowth = document.getElementById('trend-growth');
+            elGrowth.innerText = growthStr;
+            elGrowth.className = `text-5xl font-black ${growthClass} ${glowClass} tracking-tighter drop-shadow-2xl`;
+
+            const bgColors = ['rgba(244, 63, 94, 0.9)', 'rgba(168, 85, 247, 0.9)', 'rgba(59, 130, 246, 0.9)', 'rgba(6, 182, 212, 0.9)', 'rgba(16, 185, 129, 0.9)', 'rgba(251, 191, 36, 1)'];
+
+            trendChartObj = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataCounts,
+                        backgroundColor: bgColors.slice(0, labels.length),
+                        borderColor: 'rgba(15, 23, 42, 1)',
+                        borderWidth: 3, hoverOffset: 15, borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '82%',
+                    layout: { padding: { bottom: 10 } },
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleFont: { size: 12, family: 'Inter' },
+                            bodyFont: { size: 15, weight: 'bold', family: 'Inter' },
+                            padding: 12, borderColor: 'rgba(6, 182, 212, 0.3)', borderWidth: 1,
+                            callbacks: { label: function(context) { return ` Pendaftar: ${context.raw} Siswa`; } }
+                        }
+                    }
+                }
+            });
+
+            // Generate Custom Legend
+            const legendContainer = document.getElementById('trend-legend');
+            legendContainer.innerHTML = '';
+            labels.forEach((lbl, i) => {
+                const color = bgColors[i % bgColors.length];
+                const isLast = i === labels.length - 1;
+                legendContainer.innerHTML += `
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full ${isLast ? 'shadow-[0_0_8px_rgba(251,191,36,1)]' : ''}" style="background-color: ${color};"></span>
+                        <span class="text-[11px] ${isLast ? 'text-amber-400 font-bold' : 'text-slate-300'}">${lbl}</span>
+                    </div>`;
+            });
+        }
+
+        function renderEkskulPerformanceChart(targetMonth) {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            if(perfChartObj) perfChartObj.destroy();
+            
+            const gradientBar = ctx.createLinearGradient(0, 400, 0, 0);
+            gradientBar.addColorStop(0, 'rgba(6, 182, 212, 0.2)'); 
+            gradientBar.addColorStop(0.5, 'rgba(59, 130, 246, 0.8)'); 
+            gradientBar.addColorStop(1, 'rgba(168, 85, 247, 1)');
+
+            let labels = []; let dataSiswaAktif = []; let dataHadirPersen = [];
+            
+            rawEkskul.forEach(eks => {
+                const eksName = eks["Nama Ekskul"];
+                // 1. Hitung total siswa aktif
+                const aktif = rawPendaftaran.filter(p => p.Ekstrakurikuler === eksName && p["Status Ekskul"] === "Aktif").length;
+                if(aktif > 0) {
+                    labels.push(eksName);
+                    dataSiswaAktif.push(aktif);
+                    
+                    // 2. Hitung persentase kehadiran
+                    const totalHadir = rawAbsensi.filter(a => a.Bulan === targetMonth && a["Nama Ekskul"] === eksName && a["Status Kehadiran"] === "Hadir").length;
+                    const expectedHadir = aktif * 4; // Asumsi 4 minggu sebulan
+                    const persenHadir = expectedHadir > 0 ? Math.round((totalHadir / expectedHadir) * 100) : 0;
+                    dataHadirPersen.push(persenHadir > 100 ? 100 : persenHadir); // Cap at 100%
+                }
+            });
+
+            perfChartObj = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            type: 'bar', label: 'Jumlah Siswa Aktif', data: dataSiswaAktif,
+                            backgroundColor: gradientBar, borderRadius: 8, order: 2, barPercentage: 0.5, categoryPercentage: 0.8
+                        },
+                        {
+                            type: 'line', label: '% Kehadiran', data: dataHadirPersen,
+                            borderColor: '#34d399', borderWidth: 4, tension: 0.4,
+                            pointBackgroundColor: '#0f172a', pointBorderColor: '#34d399', pointBorderWidth: 3, pointRadius: 6, pointHoverRadius: 8,
+                            yAxisID: 'percentage', order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: {size: 11, family:'Inter'} } } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: {family: 'Inter', weight: '600'}, color: '#94a3b8' } },
+                        y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.05)' }, title: { display: true, text: 'Total Siswa', font: {size: 10, weight: 'bold'}, color: '#64748b' } },
+                        percentage: { position: 'right', beginAtZero: true, max: 100, grid: { display: false }, ticks: { callback: function(value){return value+'%'} }, title: { display: true, text: 'Rata-rata Hadir (%)', font: {size: 10, weight: 'bold'}, color: '#64748b' } }
+                    }
+                }
+            });
+        }
+
+        // ================= 6. MODAL PIUTANG =================
+        function openModalPiutang() {
+            const tbody = document.getElementById('piutang-table-body');
+            tbody.innerHTML = '';
+            
+            if(currentPiutangList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-500 font-semibold">Alhamdulillah, tidak ada piutang bulan ini!</td></tr>';
+            } else {
+                currentPiutangList.forEach(p => {
+                    let wa = p.wa.toString().replace(/\D/g,'');
+                    if(wa.startsWith('0')) wa = '62' + wa.substring(1);
+
+                    tbody.innerHTML += `
+                        <tr class="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors group">
+                            <td class="p-4">
+                                <p class="font-bold text-white text-sm group-hover:text-amber-400 transition-colors">${p.name}</p>
+                                <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wider mt-0.5">${p.kelas}</p>
+                            </td>
+                            <td class="p-4">
+                                <p class="font-semibold text-cyan-400 text-sm">${p.ekskul}</p>
+                                <p class="text-xs text-rose-400 mt-0.5 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i> Belum Lunas</p>
+                            </td>
+                            <td class="p-4 text-center">
+                                <span class="inline-block bg-slate-900 text-white font-bold px-3 py-1.5 rounded-lg border border-slate-700 shadow-inner text-sm">
+                                    ${formatRp(p.nominal)}
+                                </span>
+                            </td>
+                            <td class="p-4 text-right">
+                                <a href="https://wa.me/${wa}" target="_blank" class="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white px-3 py-1.5 rounded-lg font-bold transition-all text-xs shadow-sm">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i> Chat Ortu
+                                </a>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            document.getElementById('piutang-modal-summary').innerText = `Total: ${currentPiutangList.length} Siswa Menunggak`;
+            lucide.createIcons();
+            
+            const modal = document.getElementById('modal-piutang');
+            const content = document.getElementById('modal-piutang-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); content.classList.remove('scale-95'); }, 10);
+        }
+
+        function closeModalPiutang() {
+            const modal = document.getElementById('modal-piutang');
+            const content = document.getElementById('modal-piutang-content');
+            modal.classList.add('opacity-0'); content.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // ================= 7. INVOICE LOGIC =================
+        const selInvEkskul = document.getElementById('inv-ekskul');
+        const selInvSiswa = document.getElementById('inv-siswa');
+        const selInvBulan = document.getElementById('inv-bulan');
+
+        function initInvoiceFormEvents() {
+            selInvEkskul.addEventListener('change', (e) => {
+                const eksName = e.target.value;
+                selInvSiswa.innerHTML = '<option value="" disabled selected>-- Pilih Siswa --</option>';
+                
+                const siswaPaid = rawPembayaran.filter(p => p.Ekskul === eksName);
+                const uniqueSiswa = [...new Set(siswaPaid.map(p => p["Nama Siswa"]))];
+
+                if(uniqueSiswa.length > 0) {
+                    uniqueSiswa.forEach(sName => {
+                        selInvSiswa.innerHTML += `<option value="${sName}">${sName}</option>`;
+                    });
+                    selInvSiswa.disabled = false;
+                } else {
+                    selInvSiswa.innerHTML = '<option value="" disabled selected>-- Tidak ada data --</option>';
+                    selInvSiswa.disabled = true;
+                }
+                selInvBulan.innerHTML = '<option value="" disabled selected>-- Pilih Siswa Dulu --</option>';
+                selInvBulan.disabled = true;
+                document.getElementById('invoice-print-area').classList.add('hidden');
+                document.getElementById('invoice-placeholder').classList.remove('hidden');
+            });
+
+            selInvSiswa.addEventListener('change', (e) => {
+                const sName = e.target.value;
+                const eksName = selInvEkskul.value;
+                
+                selInvBulan.innerHTML = '<option value="" disabled selected>-- Pilih Bulan --</option>';
+                
+                const studentPayments = rawPembayaran.filter(p => p["Nama Siswa"] === sName && p.Ekskul === eksName);
+
+                if(studentPayments.length > 0) {
+                    studentPayments.forEach(p => {
+                        selInvBulan.innerHTML += `<option value="${p['Bulan Dibayar']}">${p['Bulan Dibayar']} 2026</option>`;
+                    });
+                    selInvBulan.disabled = false;
+                } else {
+                    selInvBulan.innerHTML = '<option value="" disabled selected>-- Belum ada lunas --</option>';
+                    selInvBulan.disabled = true;
+                }
+                document.getElementById('invoice-print-area').classList.add('hidden');
+                document.getElementById('invoice-placeholder').classList.remove('hidden');
+            });
+        }
+
+        document.getElementById('invoice-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const eksName = selInvEkskul.value;
+            const sName = selInvSiswa.value;
+            const bVal = selInvBulan.value;
+
+            if(!eksName || !sName || !bVal) { alert("Lengkapi semua filter!"); return; }
+
+            const paymentRecord = rawPembayaran.find(p => p["Nama Siswa"] === sName && p.Ekskul === eksName && p["Bulan Dibayar"] === bVal);
+            const studentRecord = rawPendaftaran.find(p => p["Nama Siswa"] === sName);
+
+            if(!paymentRecord) { alert("Data pembayaran tidak ditemukan!"); return; }
+
+            document.getElementById('nota-ref').innerText = `INV-AW15-${Math.floor(1000 + Math.random() * 9000)}`;
+            const payDate = new Date(paymentRecord.Timestamp);
+            document.getElementById('nota-date').innerText = !isNaN(payDate) ? `${payDate.getDate().toString().padStart(2,'0')}/${(payDate.getMonth()+1).toString().padStart(2,'0')}/${payDate.getFullYear()}` : paymentRecord.Timestamp;
+            
+            document.getElementById('nota-nama').innerText = sName;
+            document.getElementById('nota-kelas').innerText = `Kelas ${studentRecord ? studentRecord.Kelas : '-'}`;
+            document.getElementById('nota-ekskul').innerText = `Iuran Bulanan ${eksName}`;
+            document.getElementById('nota-bulan').innerText = `${bVal} 2026`;
+            
+            const strNominal = formatRp(paymentRecord.Nominal);
+            document.getElementById('nota-nominal').innerText = strNominal;
+            document.getElementById('nota-total').innerText = strNominal;
+
+            const linkBukti = document.getElementById('nota-bukti-link');
+            if(paymentRecord["Bukti Transfer"]) {
+                linkBukti.onclick = () => window.open(paymentRecord["Bukti Transfer"], '_blank');
+                linkBukti.classList.remove('hidden');
+            } else {
+                linkBukti.classList.add('hidden');
+            }
+
+            document.getElementById('invoice-placeholder').classList.add('hidden');
+            document.getElementById('invoice-print-area').classList.remove('hidden');
+        });
+
+        // ================= 8. COACH PAYMENT LOGIC =================
+        function renderCoachTable(targetMonth) {
+            const tbody = document.getElementById('coach-table-body');
+            tbody.innerHTML = '';
+            let grandTotal = 0;
+
+            rawPembina.forEach((coach, idx) => {
+                const eksName = coach["Ekskul Binaan"];
+                
+                const totalHadirSiswa = rawAbsensi.filter(a => a.Bulan === targetMonth && a["Nama Ekskul"] === eksName && a["Status Kehadiran"] === "Hadir").length;
+                
+                const tarifHonor = getTarifHonor(eksName);
+                const honor = totalHadirSiswa * tarifHonor;
+                grandTotal += honor;
+
+                const bgClass = idx % 2 === 0 ? 'bg-transparent' : 'bg-slate-800/30';
+                
+                tbody.innerHTML += `
+                    <tr class="${bgClass} border-b border-slate-700/50 hover:bg-slate-700/50 transition">
+                        <td class="p-4 text-center text-slate-500">${idx + 1}</td>
+                        <td class="p-4 font-bold text-white flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-cyan-400 border border-slate-600 shadow-sm">
+                                ${coach["Nama Guru"] ? coach["Nama Guru"].charAt(0) : '-'}
+                            </div>
+                            ${coach["Nama Guru"]}
+                        </td>
+                        <td class="p-4 text-amber-400 font-medium">${eksName}</td>
+                        <td class="p-4 text-slate-400 font-mono text-xs">${coach["No Rekening"] || '-'}</td>
+                        <td class="p-4 text-center">
+                            <span class="inline-block px-3 py-1 ${totalHadirSiswa > 0 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-slate-800 text-slate-500 border-slate-700'} rounded-lg font-bold border">
+                                ${totalHadirSiswa} Kehadiran Siswa
+                            </span>
+                        </td>
+                        <td class="p-4 text-right font-bold text-white tracking-wide">
+                            ${formatRp(honor)}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('coach-grand-total').innerText = formatRp(grandTotal);
+        }
+
+        // ================= TABS NAVIGATION LOGIC =================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => { el.classList.add('hidden'); el.classList.remove('block'); });
+            document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('text-amber-400', 'bg-slate-700/50', 'shadow-sm', 'active-tab'); btn.classList.add('text-slate-400'); });
+
+            document.getElementById(tabId).classList.remove('hidden'); document.getElementById(tabId).classList.add('block');
+            
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('text-amber-400', 'bg-slate-700/50', 'shadow-sm', 'active-tab'); activeBtn.classList.remove('text-slate-400');
+        }
+    </script>
 </body>
 </html>
+
+
+coba munculin dong ini
