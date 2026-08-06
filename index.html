@@ -739,9 +739,9 @@
             rawPendaftaran.forEach(siswa => {
                 if (siswa["Status Ekskul"] !== "Aktif") return;
                 const eks = rawEkskul.find(e => e["Nama Ekskul"] === siswa.Ekstrakurikuler);
-                if (!eks || Number(eks["Biaya Bulanan"] || 0) === 0) return; 
+                if (!eks || Number(eks["Biaya_Bulanan"] || 0) === 0) return; 
                 
-                const nominalTagihan = Number(eks["Biaya Bulanan"]);
+                const nominalTagihan = Number(eks["Biaya_Bulanan"]);
                 const isPaid = rawPembayaran.find(p => p["Nama Siswa"] === siswa["Nama Siswa"] && p.Ekskul === siswa.Ekstrakurikuler && p["Bulan Dibayar"] === targetMonth);
                 
                 if (!isPaid) {
