@@ -176,7 +176,7 @@
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4 border-b border-slate-800 pb-4">
                     <div>
                         <h2 class="text-2xl font-bold text-white mb-1 tracking-wide">Financial Overview</h2>
-                        <p class="text-sm text-slate-400">Ringkasan performa finansial s/d <span id="home-month-display" class="text-amber-400 font-semibold">Memuat...</span></p>
+                        <p class="text-sm text-slate-400">Ringkasan performa finansial s/d bulan <span id="home-month-display" class="text-amber-400 font-semibold">Memuat...</span></p>
                     </div>
                     
                     <div class="flex items-center gap-3">
@@ -202,7 +202,7 @@
                             </p>
                             <h3 class="text-3xl font-extrabold text-white tracking-tight" id="kpi-income">Rp 0</h3>
                             <p class="text-xs text-emerald-400 mt-2 font-medium bg-emerald-500/10 inline-block px-2 py-1 rounded border border-emerald-500/20" id="kpi-income-growth">
-                                Total Pembayaran Masuk
+                                Dari awal tahun ajaran
                             </p>
                         </div>
                         
@@ -248,7 +248,7 @@
                             </p>
                             <h3 class="text-3xl font-extrabold text-white tracking-tight" id="kpi-honor">Rp 0</h3>
                             <p class="text-xs text-rose-400 mt-2 font-medium bg-rose-500/10 inline-block px-2 py-1 rounded border border-rose-500/20" id="kpi-honor-count">
-                                Di bulan terpilih
+                                Total Kehadiran Siswa: 0
                             </p>
                         </div>
                     </div>
@@ -512,22 +512,22 @@
     <script>
         lucide.createIcons();
 
-        // INI URL GAS LU YANG ASLI, UDAH GUE PASANGIN LANGSUNG
+        // INI URL GAS LU YANG ASLI
         const GAS_URL = "https://script.google.com/macros/s/AKfycbyOi_DbiT3oJUJQb5itPaPA_2PrnuIDSd2cz5qzJTagA3FRxD9AdriKb-7bgSa9_u36KA/exec";
         
-        // Urutan Akademik untuk referensi
-        const URUTAN_AKADEMIK = ["Juli", "Agustus", "September", "Oktober", "November", "Desember", "Januari", "Februari", "Maret", "April", "Mei", "Juni"];
-        const NAMA_BULAN_INDO = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-        
-        // --- BACA TARIF DARI GOOGLE SHEETS ---
+        // --- LOGIKA BACA TARIF DARI GOOGLE SHEETS ---
         function getTarifHonor(namaEkskul) {
             if (!namaEkskul) return 20000;
+            
             const ekskulData = rawEkskul.find(e => e["Nama Ekskul"] === namaEkskul);
+            
             if (ekskulData && ekskulData["Tarif Honor"]) {
                 const tarif = Number(ekskulData["Tarif Honor"]);
-                if (!isNaN(tarif) && tarif > 0) return tarif;
+                if (!isNaN(tarif) && tarif > 0) {
+                    return tarif;
+                }
             }
-            return 20000; 
+            return 20000; // Fallback jika kosong / tidak ditemukan
         }
 
         // State & Variabel Data Global
@@ -537,8 +537,8 @@
         let rawPembayaran = [];
         let rawPembina = [];
         let rawAbsensi = [];
-        let rawMasterBulan = []; // State baru
-        let bulanAktifSistem = []; // Array nama bulan yang statusnya "Aktif"
+        let rawMasterBulan = [];
+        let bulanAktifSistem = [];
         
         // State Chart
         let trendChartObj = null;
@@ -586,7 +586,7 @@
                     result = JSON.parse(text);
                 } catch (parseError) {
                     console.error("Bukan JSON valid:", text);
-                    throw new Error("Respon server bukan JSON. Pastikan script di-deploy dengan akses 'Anyone'.");
+                    throw new Error("Respon server bukan JSON. Pastikan script GAS di-deploy dengan akses 'Anyone' (Semua Orang).");
                 }
 
                 if (result.status === "success") {
@@ -627,9 +627,17 @@
                 if (!res.ok) throw new Error("HTTP Error " + res.status);
                 
                 const text = await res.text();
-                let dataResult = JSON.parse(text);
+                let dataResult;
+                try {
+                    dataResult = JSON.parse(text);
+                } catch (parseError) {
+                    console.error("Bukan JSON valid:", text);
+                    throw new Error("Respon server bukan JSON.");
+                }
                 
-                if(dataResult.status !== "success") throw new Error(dataResult.message);
+                if(dataResult.status !== "success") {
+                    throw new Error(dataResult.message);
+                }
                 
                 const data = dataResult.data;
 
@@ -638,21 +646,12 @@
                 rawPembayaran = data.pembayaran || [];
                 rawPembina = data.pembina || [];
                 rawAbsensi = data.absensi || [];
-                rawMasterBulan = data.masterBulan || []; // TERIMA DATA BULAN BARU!
-
-                // Filter hanya bulan yang aktif
-                bulanAktifSistem = rawMasterBulan
-                    .filter(b => b.Status && b.Status.toLowerCase() === "aktif")
-                    .map(b => b.Bulan);
+                rawMasterBulan = data.masterBulan || []; // Ambil Master Bulan dari Backend
 
                 setupFilters();
                 
                 const currentMonth = document.getElementById('home-month-filter').value;
-                if(currentMonth) {
-                    processAndRenderData(currentMonth);
-                } else {
-                    alert("Belum ada bulan Aktif yang di-setting di Master_Bulan!");
-                }
+                processAndRenderData(currentMonth);
 
             } catch (err) {
                 alert("Error: " + err.message);
@@ -668,29 +667,36 @@
             
             homeFilter.innerHTML = ''; coachFilter.innerHTML = '';
             
-            // Populate Dropdown HANYA dengan bulan Aktif
+            // Filter hanya bulan yang statusnya Aktif di Master_Bulan
+            bulanAktifSistem = rawMasterBulan
+                .filter(b => b.Status && b.Status.toString().toLowerCase() === "aktif")
+                .map(b => b.Bulan);
+                
+            // Fallback kalau ternyata Master Bulan kosong
+            if (bulanAktifSistem.length === 0) {
+                bulanAktifSistem = ["Juli", "Agustus", "September", "Oktober", "November", "Desember", "Januari", "Februari", "Maret", "April", "Mei", "Juni"];
+            }
+
             bulanAktifSistem.forEach(b => {
                 homeFilter.add(new Option(b + " 2026", b));
                 coachFilter.add(new Option(b + " 2026", b));
             });
 
-            // Set default ke bulan aktif terakhir (atau bulan ini kalau ada)
+            const NAMA_BULAN_INDO = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
             const bulanSekarang = NAMA_BULAN_INDO[new Date().getMonth()];
+            
+            // Set default ke bulan sekarang, atau bulan aktif terakhir
             if (bulanAktifSistem.includes(bulanSekarang)) {
                 homeFilter.value = bulanSekarang;
                 coachFilter.value = bulanSekarang;
-            } else if (bulanAktifSistem.length > 0) {
-                // Pilih bulan terakhir dalam daftar (asumsi berurutan)
+            } else {
                 homeFilter.value = bulanAktifSistem[bulanAktifSistem.length - 1];
                 coachFilter.value = bulanAktifSistem[bulanAktifSistem.length - 1];
             }
 
-            // Listeners
-            homeFilter.removeEventListener('change', handleHomeFilterChange); // prevent duplicate
-            homeFilter.addEventListener('change', handleHomeFilterChange);
-            
-            coachFilter.removeEventListener('change', handleCoachFilterChange);
-            coachFilter.addEventListener('change', handleCoachFilterChange);
+            // Event Listeners
+            homeFilter.addEventListener('change', (e) => processAndRenderData(e.target.value));
+            coachFilter.addEventListener('change', (e) => renderCoachTable(e.target.value));
 
             // Populate Filter Cetak Nota
             const selEkskul = document.getElementById('inv-ekskul');
@@ -702,23 +708,27 @@
             initInvoiceFormEvents(); 
         }
 
-        function handleHomeFilterChange(e) { processAndRenderData(e.target.value); }
-        function handleCoachFilterChange(e) { renderCoachTable(e.target.value); }
-
         // Helper: Dapatkan daftar bulan tagihan (dari dia daftar sampai batas yang dipantau)
         function getBulanTagihanAkumulasi(timestampDaftar, batasBulanPantau) {
-            let expected = [...bulanAktifSistem]; // Copy array
+            const URUTAN_AKADEMIK = ["Juli", "Agustus", "September", "Oktober", "November", "Desember", "Januari", "Februari", "Maret", "April", "Mei", "Juni"];
+            const NAMA_BULAN_INDO = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            
+            let expected = [...bulanAktifSistem]; 
             
             // Potong bulan setelah batasPantau
             let batasIndex = URUTAN_AKADEMIK.indexOf(batasBulanPantau);
-            expected = expected.filter(b => URUTAN_AKADEMIK.indexOf(b) <= batasIndex);
+            if(batasIndex !== -1) {
+                expected = expected.filter(b => URUTAN_AKADEMIK.indexOf(b) <= batasIndex);
+            }
 
             // Potong bulan sebelum anak daftar
             let tglDaftar = new Date(timestampDaftar);
             if (!isNaN(tglDaftar.getTime())) {
                 let namaBulanDaftar = NAMA_BULAN_INDO[tglDaftar.getMonth()];
                 let daftarIndex = URUTAN_AKADEMIK.indexOf(namaBulanDaftar);
-                expected = expected.filter(b => URUTAN_AKADEMIK.indexOf(b) >= daftarIndex);
+                if(daftarIndex !== -1) {
+                    expected = expected.filter(b => URUTAN_AKADEMIK.indexOf(b) >= daftarIndex);
+                }
             }
             return expected;
         }
@@ -726,40 +736,42 @@
         // ================= 4. ENGINE: PROSES DATA & RENDER UI =================
         let currentPiutangList = [];
 
-        function processAndRenderData(batasBulanPantau) {
-            document.getElementById('home-month-display').innerText = batasBulanPantau + " 2026";
+        function processAndRenderData(targetMonth) {
+            document.getElementById('home-month-display').innerText = targetMonth + " 2026";
             
-            // --- A. Hitung Akumulasi Pemasukan (Total Semua Bulan) ---
-            // Karena ini overview, kita totalin semua pemasukan yang masuk sejauh ini
+            // --- A. Hitung Akumulasi Pemasukan Global ---
             const totalIncomeGlobal = rawPembayaran.reduce((sum, p) => sum + Number(p.Nominal || 0), 0);
             document.getElementById('kpi-income').innerText = formatRp(totalIncomeGlobal);
 
-            // --- B. Hitung Akumulasi Piutang (Sesuai Logika Baru) ---
+            // --- B. Hitung Akumulasi Piutang (AR) ---
             currentPiutangList = [];
             let totalPiutangGlobal = 0;
-            let expectedTotalIncome = totalIncomeGlobal; // Untuk chart rasio
+            let expectedTotalIncome = totalIncomeGlobal; 
 
             rawPendaftaran.forEach(siswa => {
-                // HANYA ambil siswa Aktif (Typo FIX: Status Ekskul -> Status)
-                if (siswa["Status"] !== "Aktif") return;
+                // FIX TYPO HEADER: Cari di "Status Ekskul" sesuai gambar
+                if (siswa["Status Ekskul"] !== "Aktif") return;
                 
-                // Cari harga (Typo FIX: Biaya_Bulanan)
-                const eks = rawEkskul.find(e => e["Nama Ekskul"] === siswa.Ekskul);
+                // FIX TYPO HEADER: Cari di "Ekstrakurikuler" sesuai gambar
+                const eksName = siswa["Ekstrakurikuler"];
+                const eks = rawEkskul.find(e => e["Nama Ekskul"] === eksName);
                 if (!eks) return; 
-                const biayaBulanan = Number(eks["Biaya_Bulanan"]);
-                if (isNaN(biayaBulanan) || biayaBulanan <= 0) return; // Skip yang gratis
+                
+                // Antisipasi Spasi atau Underscore
+                const biayaBulanan = Number(eks["Biaya Bulanan"] || eks["Biaya_Bulanan"] || 0);
+                if (isNaN(biayaBulanan) || biayaBulanan <= 0) return; // Skip ekskul gratis
                 
                 // Dapatkan daftar bulan yang HARUSNYA dia bayar s/d batas pantau
-                const expectedMonths = getBulanTagihanAkumulasi(siswa.Timestamp, batasBulanPantau);
+                const expectedMonths = getBulanTagihanAkumulasi(siswa.Timestamp, targetMonth);
                 
                 // Cek data pembayarannya
                 const pembayaransiswa = rawPembayaran.filter(p => 
                     p["Nama Siswa"].toLowerCase() === siswa["Nama Siswa"].toLowerCase() && 
-                    p.Ekskul === siswa.Ekskul
+                    p.Ekskul === eksName
                 );
                 const lunasMonths = pembayaransiswa.map(p => p["Bulan Dibayar"]);
 
-                // Filter bulan yang belum dibayar
+                // Filter bulan yang belum dibayar (nunggak)
                 const nunggakMonths = expectedMonths.filter(m => !lunasMonths.includes(m));
                 
                 if (nunggakMonths.length > 0) {
@@ -770,10 +782,10 @@
                     currentPiutangList.push({
                         name: siswa["Nama Siswa"], 
                         kelas: siswa.Kelas,
-                        ekskul: siswa.Ekskul, 
+                        ekskul: eksName, 
                         nominal: tagihanSiswaIni, 
                         wa: siswa["No Wa"],
-                        bulan: nunggakMonths.join(", ") // Tambah info nunggak bulan apa aja
+                        bulan: nunggakMonths.join(", ") // Keterangan bulan nunggak
                     });
                 }
             });
@@ -790,26 +802,26 @@
             document.getElementById('kpi-ratio').innerText = rasioLunas + "%";
             renderIncomeRing(rasioLunas);
 
-            // --- C. Hitung Kewajiban Honor Pembina (HANYA Di Bulan Terpilih) ---
-            // Honor kita keep per bulan spesifik karena coach dibayar per bulan, bukan akumulasi global
-            let totalHonorBulanIni = 0;
-            let totalHadirSiswaBulanIni = 0;
+            // --- C. Hitung Kewajiban Honor Pembina (Di Bulan Terpilih Saja) ---
+            let totalHonor = 0;
+            let totalHadirSiswa = 0;
             rawAbsensi.forEach(a => {
-                if(a.Bulan === batasBulanPantau && a["Status Kehadiran"].toLowerCase() === "hadir") {
-                    totalHadirSiswaBulanIni++;
-                    totalHonorBulanIni += getTarifHonor(a["Nama Ekskul"]);
+                // FIX TYPO ABSENSI: Pastikan "Status Kehadiran" adalah "Hadir"
+                if(a.Bulan === targetMonth && a["Status Kehadiran"] === "Hadir") {
+                    totalHadirSiswa++;
+                    totalHonor += getTarifHonor(a["Nama Ekskul"]);
                 }
             });
-            document.getElementById('kpi-honor').innerText = formatRp(totalHonorBulanIni);
-            document.getElementById('kpi-honor-count').innerText = `Di ${batasBulanPantau}: ${totalHadirSiswaBulanIni} Siswa Hadir`;
+            document.getElementById('kpi-honor').innerText = formatRp(totalHonor);
+            document.getElementById('kpi-honor-count').innerText = `Total Kehadiran Siswa: ${totalHadirSiswa}`;
 
             // --- D. Render Charts ---
             renderRegistrationTrendChart();
-            renderEkskulPerformanceChart(batasBulanPantau);
+            renderEkskulPerformanceChart(targetMonth);
 
             // --- E. Sync Table Coach Payment ---
-            document.getElementById('coach-month-filter').value = batasBulanPantau;
-            renderCoachTable(batasBulanPantau);
+            document.getElementById('coach-month-filter').value = targetMonth;
+            renderCoachTable(targetMonth);
         }
 
         // ================= 5. CHARTS RENDERING =================
@@ -931,14 +943,15 @@
                 const eksName = eks["Nama Ekskul"];
                 if(!eksName) return;
                 
-                // Typo FIX: Status -> Aktif
-                const aktif = rawPendaftaran.filter(p => p.Ekskul === eksName && p["Status"] === "Aktif").length;
+                // FIX TYPO HEADER: Cari di "Ekstrakurikuler" dan "Status Ekskul"
+                const aktif = rawPendaftaran.filter(p => p["Ekstrakurikuler"] === eksName && p["Status Ekskul"] === "Aktif").length;
+                
                 if(aktif > 0) {
                     labels.push(eksName);
                     dataSiswaAktif.push(aktif);
                     
-                    const totalHadir = rawAbsensi.filter(a => a.Bulan === targetMonth && a["Nama Ekskul"] === eksName && a["Status Kehadiran"].toLowerCase() === "hadir").length;
-                    const expectedHadir = aktif * 4; // Asumsi 4 minggu
+                    const totalHadir = rawAbsensi.filter(a => a.Bulan === targetMonth && a["Nama Ekskul"] === eksName && a["Status Kehadiran"] === "Hadir").length;
+                    const expectedHadir = aktif * 4; // Asumsi 1 bulan 4 minggu pertemuan
                     const persenHadir = expectedHadir > 0 ? Math.round((totalHadir / expectedHadir) * 100) : 0;
                     dataHadirPersen.push(persenHadir > 100 ? 100 : persenHadir);
                 }
@@ -954,7 +967,7 @@
                             backgroundColor: gradientBar, borderRadius: 8, order: 2, barPercentage: 0.5, categoryPercentage: 0.8
                         },
                         {
-                            type: 'line', label: `% Kehadiran (${targetMonth})`, data: dataHadirPersen,
+                            type: 'line', label: '% Kehadiran', data: dataHadirPersen,
                             borderColor: '#34d399', borderWidth: 4, tension: 0.4,
                             pointBackgroundColor: '#0f172a', pointBorderColor: '#34d399', pointBorderWidth: 3, pointRadius: 6, pointHoverRadius: 8,
                             yAxisID: 'percentage', order: 1
@@ -977,15 +990,14 @@
         function openModalPiutang() {
             const tbody = document.getElementById('piutang-table-body');
             tbody.innerHTML = '';
-            let grandTotalTagihan = 0;
             
             if(currentPiutangList.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-500 font-semibold">Alhamdulillah, tidak ada piutang s/d bulan terpilih!</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-500 font-semibold">Alhamdulillah, tidak ada piutang hingga bulan terpilih!</td></tr>';
             } else {
+                let grandTotalTagihan = 0;
                 currentPiutangList.forEach(p => {
                     let wa = (p.wa || "").toString().replace(/\D/g,'');
                     if(wa.startsWith('0')) wa = '62' + wa.substring(1);
-                    
                     grandTotalTagihan += p.nominal;
 
                     tbody.innerHTML += `
@@ -996,7 +1008,7 @@
                             </td>
                             <td class="p-4">
                                 <p class="font-semibold text-cyan-400 text-sm">${p.ekskul}</p>
-                                <p class="text-[11px] text-rose-400 mt-0.5 leading-tight"><span class="font-bold">Nunggak:</span> ${p.bulan}</p>
+                                <p class="text-xs text-rose-400 mt-0.5 leading-tight"><span class="font-bold">Nunggak:</span> ${p.bulan}</p>
                             </td>
                             <td class="p-4 text-center">
                                 <span class="inline-block bg-slate-900 text-white font-bold px-3 py-1.5 rounded-lg border border-slate-700 shadow-inner text-sm">
@@ -1011,9 +1023,9 @@
                         </tr>
                     `;
                 });
+                document.getElementById('piutang-modal-summary').innerText = `Total Tagihan: ${formatRp(grandTotalTagihan)}`;
             }
             
-            document.getElementById('piutang-modal-summary').innerText = `Total Tagihan: ${formatRp(grandTotalTagihan)}`;
             lucide.createIcons();
             
             const modal = document.getElementById('modal-piutang');
@@ -1094,18 +1106,19 @@
 
             document.getElementById('nota-ref').innerText = `INV-AW15-${Math.floor(1000 + Math.random() * 9000)}`;
             const payDate = new Date(paymentRecord.Timestamp);
-            document.getElementById('nota-date').innerText = !isNaN(payDate) ? `${payDate.getDate().toString().padStart(2,'0')}/${(payDate.getMonth()+1).toString().padStart(2,'0')}/${payDate.getFullYear()}` : paymentRecord.Timestamp;                        
+            document.getElementById('nota-date').innerText = !isNaN(payDate) ? `${payDate.getDate().toString().padStart(2,'0')}/${(payDate.getMonth()+1).toString().padStart(2,'0')}/${payDate.getFullYear()}` : paymentRecord.Timestamp;
+            
             document.getElementById('nota-nama').innerText = sName;
             document.getElementById('nota-kelas').innerText = `Kelas ${studentRecord ? studentRecord.Kelas : '-'}`;
             document.getElementById('nota-ekskul').innerText = `Iuran Bulanan ${eksName}`;
-            document.getElementById('nota-bulan').innerText = `${bVal} 2026`;                        
+            document.getElementById('nota-bulan').innerText = `${bVal} 2026`;
             
             const strNominal = formatRp(paymentRecord.Nominal);
             document.getElementById('nota-nominal').innerText = strNominal;
             document.getElementById('nota-total').innerText = strNominal;
 
             const linkBukti = document.getElementById('nota-bukti-link');
-            if(paymentRecord["Bukti Transfer"] && paymentRecord["Bukti Transfer"] !== "-") {
+            if(paymentRecord["Bukti Transfer"]) {
                 linkBukti.onclick = () => window.open(paymentRecord["Bukti Transfer"], '_blank');
                 linkBukti.classList.remove('hidden');
             } else {
@@ -1124,15 +1137,15 @@
 
             rawPembina.forEach((coach, idx) => {
                 const eksName = coach["Ekskul Binaan"];
-                if(!eksName) return;                                
+                if(!eksName) return;
                 
-                // Hitung yang HANYA HADIR
-                const totalHadirSiswa = rawAbsensi.filter(a => a.Bulan === targetMonth && a["Nama Ekskul"] === eksName && a["Status Kehadiran"].toLowerCase() === "hadir").length;                                
-                const tarifHonor = getTarifHonor(eksName);                
-                const honor = totalHadirSiswa * tarifHonor;                
+                const totalHadirSiswa = rawAbsensi.filter(a => a.Bulan === targetMonth && a["Nama Ekskul"] === eksName && a["Status Kehadiran"] === "Hadir").length;
+                
+                const tarifHonor = getTarifHonor(eksName);
+                const honor = totalHadirSiswa * tarifHonor;
                 grandTotal += honor;
 
-                const bgClass = idx % 2 === 0 ? 'bg-transparent' : 'bg-slate-800/30';                                
+                const bgClass = idx % 2 === 0 ? 'bg-transparent' : 'bg-slate-800/30';
                 
                 tbody.innerHTML += `
                     <tr class="${bgClass} border-b border-slate-700/50 hover:bg-slate-700/50 transition">
@@ -1157,18 +1170,19 @@
                 `;
             });
 
-            document.getElementById('coach-grand-total').innerText = formatRp(grandTotal);        
+            document.getElementById('coach-grand-total').innerText = formatRp(grandTotal);
         }
 
-        // ================= TABS NAVIGATION LOGIC =================        
+        // ================= TABS NAVIGATION LOGIC =================
         function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => { el.classList.add('hidden'); el.classList.remove('block'); });            
+            document.querySelectorAll('.tab-content').forEach(el => { el.classList.add('hidden'); el.classList.remove('block'); });
             document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('text-amber-400', 'bg-slate-700/50', 'shadow-sm', 'active-tab'); btn.classList.add('text-slate-400'); });
 
-            document.getElementById(tabId).classList.remove('hidden'); document.getElementById(tabId).classList.add('block');                        
-            const activeBtn = document.getElementById('btn-' + tabId);            
-            activeBtn.classList.add('text-amber-400', 'bg-slate-700/50', 'shadow-sm', 'active-tab'); activeBtn.classList.remove('text-slate-400');        
-        }    
+            document.getElementById(tabId).classList.remove('hidden'); document.getElementById(tabId).classList.add('block');
+            
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('text-amber-400', 'bg-slate-700/50', 'shadow-sm', 'active-tab'); activeBtn.classList.remove('text-slate-400');
+        }
     </script>
 </body>
 </html>
